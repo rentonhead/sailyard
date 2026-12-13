@@ -1,0 +1,87 @@
+# Design languages. Each one is a complete look: colours, type, shape,
+# density, depth and icon weight. An app picks one in sailyard.yaml and
+# can override its accent colour:
+#
+#   ui:
+#     language: friendly
+#     accent: "#cf432c"
+#
+# accent       the brand colour the scales are built from
+# neutral      hue (degrees) and chroma of the greys; a little chroma
+#              tints them warm or cool
+# background   the light-mode page colour: white, or "tinted" for an
+#              off-white that matches the greys
+# fonts        the brand fonts and what to use until they're added
+#              (default, rounded, serif or mono system fonts)
+# type         heading weight (100 to 900), body size in points, and
+#              tracking for large text in points
+# radius       corner radii from xs to xl, and which one buttons use
+#              ("full" makes pill-shaped buttons)
+# density      control height in points: 44, 48 or 52
+# depth        "shadow", "border" or "both" for cards and sheets
+# icons        stroke weight for icon sets that have weights
+
+- id: neutral
+  name: Neutral
+  summary: Clean and quiet. Gets out of the way of the content.
+  accent: "#2f6fe4"
+  neutral: {hue: 255, chroma: 0.008}
+  background: white
+  fonts: {heading: Inter, body: Inter, fallback: default}
+  type: {heading_weight: 700, body_size: 17, tracking: -0.4}
+  radius: {xs: 4, sm: 8, md: 12, lg: 16, xl: 24, button: md}
+  density: 48
+  depth: both
+  icons: regular
+
+- id: modern
+  name: Modern
+  summary: Soft shadows, larger corners and confident headings.
+  accent: "#6a4cf5"
+  neutral: {hue: 285, chroma: 0.012}
+  background: tinted
+  fonts: {heading: Plus Jakarta Sans, body: Inter, fallback: default}
+  type: {heading_weight: 800, body_size: 16, tracking: -0.6}
+  radius: {xs: 6, sm: 10, md: 16, lg: 20, xl: 28, button: md}
+  density: 52
+  depth: shadow
+  icons: regular
+
+- id: friendly
+  name: Friendly
+  summary: Round, warm and roomy. Pill buttons and a warm grey.
+  accent: "#cf432c"
+  neutral: {hue: 55, chroma: 0.014}
+  background: white
+  fonts: {heading: Nunito, body: Figtree, fallback: rounded}
+  type: {heading_weight: 800, body_size: 17, tracking: -0.2}
+  radius: {xs: 8, sm: 12, md: 18, lg: 24, xl: 32, button: full}
+  density: 52
+  depth: shadow
+  icons: bold
+
+- id: editorial
+  name: Editorial
+  summary: Serif headings on paper-coloured backgrounds, for reading apps and journals.
+  accent: "#2d6a4f"
+  neutral: {hue: 80, chroma: 0.012}
+  background: tinted
+  fonts: {heading: Lora, body: Source Sans 3, fallback: serif}
+  type: {heading_weight: 600, body_size: 17, tracking: 0}
+  radius: {xs: 2, sm: 4, md: 6, lg: 8, xl: 12, button: sm}
+  density: 48
+  depth: border
+  icons: light
+
+- id: technical
+  name: Technical
+  summary: Dense, precise and squared off. For dashboards and tools.
+  accent: "#0e7c86"
+  neutral: {hue: 240, chroma: 0.016}
+  background: white
+  fonts: {heading: IBM Plex Sans, body: IBM Plex Sans, mono: JetBrains Mono, fallback: default}
+  type: {heading_weight: 600, body_size: 15, tracking: -0.2}
+  radius: {xs: 2, sm: 3, md: 4, lg: 6, xl: 8, button: md}
+  density: 44
+  depth: border
+  icons: regular

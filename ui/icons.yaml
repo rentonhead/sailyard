@@ -1,0 +1,100 @@
+# The icon map. Screens name icons by meaning (settings, delete, share)
+# and each platform gets the matching glyph from its own set:
+#
+# sf        SF Symbols, built into iOS. Every name here exists in iOS 17.
+# material  Material Symbols (Outlined)
+# flutter   Flutter's built-in Icons class, the outlined form where there is one
+# phosphor  Phosphor
+# lucide    Lucide
+#
+# Only names go in this file. The glyphs belong to their sets and keep
+# their own licences.
+#
+# Checked 2026-12-14 against: SF Symbols availability data in macOS 27,
+# the Material Symbols Outlined codepoints file and Flutter's icons.dart
+# (stable branch), and the icon folders of the Phosphor and Lucide
+# repositories (main branch).
+
+icons:
+  home: {sf: house, material: home, flutter: home_outlined, phosphor: house, lucide: house}
+  search: {sf: magnifyingglass, material: search, flutter: search_outlined, phosphor: magnifying-glass, lucide: search}
+  settings: {sf: gearshape, material: settings, flutter: settings_outlined, phosphor: gear, lucide: settings}
+  profile: {sf: person, material: person, flutter: person_outlined, phosphor: user, lucide: user}
+  account: {sf: person.crop.circle, material: account_circle, flutter: account_circle_outlined, phosphor: user-circle, lucide: circle-user}
+  people: {sf: person.2, material: group, flutter: group_outlined, phosphor: users, lucide: users}
+  add: {sf: plus, material: add, flutter: add_outlined, phosphor: plus, lucide: plus}
+  remove: {sf: minus, material: remove, flutter: remove_outlined, phosphor: minus, lucide: minus}
+  close: {sf: xmark, material: close, flutter: close_outlined, phosphor: x, lucide: x}
+  back: {sf: chevron.left, material: chevron_left, flutter: chevron_left_outlined, phosphor: caret-left, lucide: chevron-left}
+  forward: {sf: chevron.right, material: chevron_right, flutter: chevron_right_outlined, phosphor: caret-right, lucide: chevron-right}
+  expand: {sf: chevron.down, material: expand_more, flutter: expand_more_outlined, phosphor: caret-down, lucide: chevron-down}
+  collapse: {sf: chevron.up, material: expand_less, flutter: expand_less_outlined, phosphor: caret-up, lucide: chevron-up}
+  more: {sf: ellipsis, material: more_horiz, flutter: more_horiz_outlined, phosphor: dots-three, lucide: ellipsis}
+  menu: {sf: line.3.horizontal, material: menu, flutter: menu_outlined, phosphor: list, lucide: menu}
+  edit: {sf: pencil, material: edit, flutter: edit_outlined, phosphor: pencil-simple, lucide: pencil}
+  delete: {sf: trash, material: delete, flutter: delete_outlined, phosphor: trash, lucide: trash}
+  share: {sf: square.and.arrow.up, material: share, flutter: share_outlined, phosphor: export, lucide: share}
+  favorite: {sf: heart, material: favorite, flutter: favorite_outlined, phosphor: heart, lucide: heart}
+  bookmark: {sf: bookmark, material: bookmark, flutter: bookmark_outlined, phosphor: bookmark-simple, lucide: bookmark}
+  star: {sf: star, material: star, flutter: star_outlined, phosphor: star, lucide: star}
+  notifications: {sf: bell, material: notifications, flutter: notifications_outlined, phosphor: bell, lucide: bell}
+  chat: {sf: bubble.left, material: chat_bubble, flutter: chat_bubble_outlined, phosphor: chat-circle, lucide: message-circle}
+  mail: {sf: envelope, material: mail, flutter: mail_outlined, phosphor: envelope, lucide: mail}
+  phone: {sf: phone, material: call, flutter: call_outlined, phosphor: phone, lucide: phone}
+  camera: {sf: camera, material: photo_camera, flutter: photo_camera_outlined, phosphor: camera, lucide: camera}
+  photo: {sf: photo, material: image, flutter: image_outlined, phosphor: image, lucide: image}
+  video: {sf: video, material: videocam, flutter: videocam_outlined, phosphor: video-camera, lucide: video}
+  microphone: {sf: mic, material: mic, flutter: mic_outlined, phosphor: microphone, lucide: mic}
+  location: {sf: mappin.and.ellipse, material: location_on, flutter: location_on_outlined, phosphor: map-pin, lucide: map-pin}
+  map: {sf: map, material: map, flutter: map_outlined, phosphor: map-trifold, lucide: map}
+  calendar: {sf: calendar, material: calendar_today, flutter: calendar_today_outlined, phosphor: calendar-blank, lucide: calendar}
+  time: {sf: clock, material: schedule, flutter: schedule_outlined, phosphor: clock, lucide: clock}
+  check: {sf: checkmark, material: check, flutter: check_outlined, phosphor: check, lucide: check}
+  success: {sf: checkmark.circle, material: check_circle, flutter: check_circle_outlined, phosphor: check-circle, lucide: circle-check}
+  info: {sf: info.circle, material: info, flutter: info_outlined, phosphor: info, lucide: info}
+  warning: {sf: exclamationmark.triangle, material: warning, flutter: warning_outlined, phosphor: warning, lucide: triangle-exclamation-point}
+  error: {sf: xmark.circle, material: cancel, flutter: cancel_outlined, phosphor: x-circle, lucide: circle-x}
+  help: {sf: questionmark.circle, material: help, flutter: help_outlined, phosphor: question, lucide: circle-question-mark}
+  lock: {sf: lock, material: lock, flutter: lock_outlined, phosphor: lock, lucide: lock}
+  unlock: {sf: lock.open, material: lock_open, flutter: lock_open_outlined, phosphor: lock-open, lucide: lock-open}
+  show: {sf: eye, material: visibility, flutter: visibility_outlined, phosphor: eye, lucide: eye}
+  hide: {sf: eye.slash, material: visibility_off, flutter: visibility_off_outlined, phosphor: eye-slash, lucide: eye-off}
+  filter: {sf: line.3.horizontal.decrease, material: filter_list, flutter: filter_list_outlined, phosphor: funnel, lucide: list-filter}
+  sort: {sf: arrow.up.arrow.down, material: sort, flutter: sort_outlined, phosphor: sort-ascending, lucide: arrow-up-down}
+  adjust: {sf: slider.horizontal.3, material: tune, flutter: tune_outlined, phosphor: sliders-horizontal, lucide: sliders-horizontal}
+  download: {sf: arrow.down.to.line, material: download, flutter: download_outlined, phosphor: download-simple, lucide: download}
+  upload: {sf: arrow.up.to.line, material: upload, flutter: upload_outlined, phosphor: upload-simple, lucide: upload}
+  link: {sf: link, material: link, flutter: link_outlined, phosphor: link, lucide: link}
+  copy: {sf: doc.on.doc, material: content_copy, flutter: content_copy_outlined, phosphor: copy, lucide: copy}
+  refresh: {sf: arrow.clockwise, material: refresh, flutter: refresh_outlined, phosphor: arrow-clockwise, lucide: refresh-cw}
+  signOut: {sf: rectangle.portrait.and.arrow.right, material: logout, flutter: logout_outlined, phosphor: sign-out, lucide: log-out}
+  cart: {sf: cart, material: shopping_cart, flutter: shopping_cart_outlined, phosphor: shopping-cart, lucide: shopping-cart}
+  bag: {sf: bag, material: shopping_bag, flutter: shopping_bag_outlined, phosphor: shopping-bag, lucide: shopping-bag}
+  card: {sf: creditcard, material: credit_card, flutter: credit_card_outlined, phosphor: credit-card, lucide: credit-card}
+  gift: {sf: gift, material: redeem, flutter: redeem_outlined, phosphor: gift, lucide: gift}
+  tag: {sf: tag, material: sell, flutter: sell_outlined, phosphor: tag, lucide: tag}
+  language: {sf: globe, material: language, flutter: language_outlined, phosphor: globe, lucide: globe}
+  lightMode: {sf: sun.max, material: light_mode, flutter: light_mode_outlined, phosphor: sun, lucide: sun}
+  darkMode: {sf: moon, material: dark_mode, flutter: dark_mode_outlined, phosphor: moon, lucide: moon}
+  wifi: {sf: wifi, material: wifi, flutter: wifi_outlined, phosphor: wifi-high, lucide: wifi}
+  play: {sf: play, material: play_arrow, flutter: play_arrow_outlined, phosphor: play, lucide: play}
+  pause: {sf: pause, material: pause, flutter: pause_outlined, phosphor: pause, lucide: pause}
+  next: {sf: forward.end, material: skip_next, flutter: skip_next_outlined, phosphor: skip-forward, lucide: skip-forward}
+  previous: {sf: backward.end, material: skip_previous, flutter: skip_previous_outlined, phosphor: skip-back, lucide: skip-back}
+  volume: {sf: speaker.wave.2, material: volume_up, flutter: volume_up_outlined, phosphor: speaker-high, lucide: volume-2}
+  mute: {sf: speaker.slash, material: volume_off, flutter: volume_off_outlined, phosphor: speaker-slash, lucide: volume-x}
+  list: {sf: list.bullet, material: list, flutter: list_outlined, phosphor: list-bullets, lucide: list}
+  grid: {sf: square.grid.2x2, material: grid_view, flutter: grid_view_outlined, phosphor: squares-four, lucide: layout-grid}
+  document: {sf: doc.text, material: description, flutter: description_outlined, phosphor: file-text, lucide: file-text}
+  folder: {sf: folder, material: folder, flutter: folder_outlined, phosphor: folder, lucide: folder}
+  attachment: {sf: paperclip, material: attach_file, flutter: attach_file_outlined, phosphor: paperclip, lucide: paperclip}
+  send: {sf: paperplane, material: send, flutter: send_outlined, phosphor: paper-plane-right, lucide: send}
+  archive: {sf: archivebox, material: archive, flutter: archive_outlined, phosphor: archive, lucide: archive}
+  flag: {sf: flag, material: flag, flutter: flag_outlined, phosphor: flag, lucide: flag}
+  chart: {sf: chart.bar, material: bar_chart, flutter: bar_chart_outlined, phosphor: chart-bar, lucide: chart-column}
+  security: {sf: shield, material: shield, flutter: shield_outlined, phosphor: shield, lucide: shield}
+  key: {sf: key, material: key, flutter: key_outlined, phosphor: key, lucide: key}
+  qrCode: {sf: qrcode, material: qr_code, flutter: qr_code_outlined, phosphor: qr-code, lucide: qr-code}
+  cloud: {sf: cloud, material: cloud, flutter: cloud_outlined, phosphor: cloud, lucide: cloud}
+  externalLink: {sf: arrow.up.right.square, material: open_in_new, flutter: open_in_new_outlined, phosphor: arrow-square-out, lucide: external-link}
+  cloudOff: {sf: icloud.slash, material: cloud_off, flutter: cloud_off_outlined, phosphor: cloud-slash, lucide: cloud-off}
