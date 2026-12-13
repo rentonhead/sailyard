@@ -7,6 +7,9 @@
 # Package keys: npm (React Native), pub (Flutter), maven (group:artifact,
 # Android), spm (Swift package product name), pods (CocoaPods).
 #
+# Package names were checked against npm, pub.dev, Google Maven, Maven
+# Central, CocoaPods and each Swift package's Package.swift on 2026-12-13.
+#
 # Categories: ads, analytics, attribution, crash_reporting, payments,
 # sign_in, consent, att (asks for App Tracking Transparency).
 
