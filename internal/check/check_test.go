@@ -92,6 +92,8 @@ func TestFixtures(t *testing.T) {
 			"warning manifest.sdk-undeclared",
 		},
 		"expo-good": nil,
+		// app.config.ts is code, so there's nothing to check. That must not pass.
+		"expo-config-only": {"error project.readable"},
 		"expo-bad": {
 			"error apple.account-deletion",
 			"error apple.privacy-policy-link",
@@ -127,8 +129,14 @@ func TestEveryFixtureIsCovered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 10 {
-		t.Errorf("found %d test projects; update TestFixtures when adding one", len(entries))
+	n := 0
+	for _, e := range entries {
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+			n++
+		}
+	}
+	if n != 11 {
+		t.Errorf("found %d test projects; update TestFixtures when adding one", n)
 	}
 }
 

@@ -1,0 +1,4 @@
+id: project.readable
+severity: error
+title: Sailyard could read the project's iOS and Android configuration
+fix: Run Sailyard on the folder that holds the app. For an Expo app configured only in app.config.js or .ts, add an app.json or run `npx expo prebuild` so the native folders exist.

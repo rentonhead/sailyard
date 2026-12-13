@@ -1,0 +1,7 @@
+{
+  "name": "tide-notes",
+  "dependencies": {
+    "expo": "~55.0.0",
+    "react-native": "0.83.0"
+  }
+}

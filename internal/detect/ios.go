@@ -210,9 +210,18 @@ func readXcodeProject(p *Project, xcodeproj string) (*IOS, *pbxproj) {
 		if isTestTarget(f) {
 			continue
 		}
-		f = strings.TrimPrefix(strings.TrimPrefix(f, "$(SRCROOT)/"), "${SRCROOT}/")
+		for _, v := range []string{"$(SRCROOT)/", "${SRCROOT}/", "$(PROJECT_DIR)/", "${PROJECT_DIR}/"} {
+			f = strings.TrimPrefix(f, v)
+		}
+		if strings.Contains(f, "$(") || strings.Contains(f, "${") {
+			ios.Unread = append(ios.Unread, f)
+			p.note("INFOPLIST_FILE is " + f + ", which uses a build variable Sailyard can't resolve.")
+			continue
+		}
 		path := filepath.Join(projectDir, filepath.FromSlash(f))
-		readPlistInto(p, ios, path)
+		if !readPlistInto(p, ios, path) {
+			ios.Unread = append(ios.Unread, p.rel(path))
+		}
 	}
 	if len(px.infoKeys) > 0 {
 		rel := p.rel(pbxPath)
@@ -227,21 +236,23 @@ func readXcodeProject(p *Project, xcodeproj string) (*IOS, *pbxproj) {
 	return ios, px
 }
 
-func readPlistInto(p *Project, ios *IOS, path string) {
+func readPlistInto(p *Project, ios *IOS, path string) bool {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return
+		p.note("Couldn't read " + p.rel(path) + ".")
+		return false
 	}
 	entries, err := parsePlist(data)
 	if err != nil {
 		p.note("Couldn't read " + p.rel(path) + ": " + err.Error())
-		return
+		return false
 	}
 	rel := p.rel(path)
 	for k, e := range entries {
 		ios.Keys[k] = Value{e.value, rel, e.line}
 	}
 	ios.Sources = append(ios.Sources, rel)
+	return true
 }
 
 var skipDirs = map[string]bool{

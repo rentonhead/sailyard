@@ -19,6 +19,30 @@ func init() {
 	register("manifest.sdk-undeclared", sdkUndeclared)
 	register("manifest.code-disagrees", codeDisagrees)
 	register("secrets.tracked", secretsTracked)
+	register("project.readable", projectReadable)
+}
+
+func projectReadable(c *Context, r *Rule) []Finding {
+	p := c.Project
+	if p.IOS == nil && p.Android == nil {
+		f := at("", 0, "Sailyard couldn't read the app's iOS or Android configuration, so none of the App Store or Google Play checks ran.")
+		if p.Expo {
+			f.File = "app.json"
+		}
+		return []Finding{f}
+	}
+	var out []Finding
+	if p.IOS != nil && len(p.IOS.Unread) > 0 {
+		f := at(p.IOS.Unread[0], 0, "Couldn't read %s, so the iOS results may be incomplete.", strings.Join(p.IOS.Unread, ", "))
+		f.Severity = Warning
+		out = append(out, f)
+	}
+	if p.Android != nil && len(p.Android.Unread) > 0 {
+		f := at(p.Android.Unread[0], 0, "Couldn't read %s, so the Android results may be incomplete.", strings.Join(p.Android.Unread, ", "))
+		f.Severity = Warning
+		out = append(out, f)
+	}
+	return out
 }
 
 func manifestSchema(c *Context, r *Rule) []Finding {

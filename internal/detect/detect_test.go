@@ -27,12 +27,13 @@ func TestDetect(t *testing.T) {
 		{"swiftui-bad", SwiftUI, false, "Lantern", "com.example.lantern", "", 0, []string{"admob"}, []string{"location"}},
 		{"compose-good", Compose, false, "Tide Notes", "", "com.example.tidenotes", 36, []string{"sentry"}, []string{"camera", "notifications"}},
 		{"compose-bad", Compose, false, "Tide Notes", "", "com.example.tidenotes", 35, []string{"posthog"}, []string{"camera", "microphone", "photos"}},
-		{"flutter-good", Flutter, false, "tide_notes", "com.example.tideNotes", "com.example.tide_notes", 36, []string{"apple-sign-in", "google-sign-in", "sentry"}, []string{"photos"}},
+		{"flutter-good", Flutter, false, "tide_notes", "com.example.tideNotes", "com.example.tide_notes", 36, []string{"apple-sign-in", "google-sign-in", "sentry"}, []string{"microphone", "photos"}},
 		{"flutter-bad", Flutter, false, "tide_notes", "com.example.tideNotes", "com.example.tide_notes", 0, []string{"firebase-analytics", "tracking-transparency"}, []string{"camera"}},
 		{"rn-good", ReactNative, false, "TideNotes", "com.example.tidenotes", "com.example.tidenotes", 36, []string{"sentry"}, []string{"camera"}},
 		{"rn-bad", ReactNative, false, "TideNotes", "com.example.tidenotes", "com.example.tidenotes", 35, []string{"admob", "mixpanel"}, []string{"microphone"}},
 		{"expo-good", ReactNative, true, "Tide Notes", "com.example.tidenotes", "com.example.tidenotes", 36, []string{"sentry"}, []string{"camera"}},
 		{"expo-bad", ReactNative, true, "Tide Notes", "com.example.tidenotes", "com.example.tidenotes", 34, []string{"admob", "tracking-transparency"}, []string{"camera", "photos"}},
+		{"expo-config-only", ReactNative, true, "tide-notes", "", "", 0, nil, nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.dir, func(t *testing.T) {
@@ -176,9 +177,24 @@ func TestTargetSDKForms(t *testing.T) {
 	}
 }
 
-func TestMergedManifestWins(t *testing.T) {
+func TestMergedManifest(t *testing.T) {
+	for _, tc := range []struct {
+		name, gradle string
+		want         int
+		wantFile     string
+	}{
+		// The Gradle file is current; an old build mustn't override it.
+		{"gradle wins", "targetSdk = 36", 36, "app/build.gradle.kts"},
+		// Flutter's value comes from the SDK, so only the build knows it.
+		{"build fills the gap", "targetSdk = flutter.targetSdkVersion", 35, "merged"},
+	} {
+		t.Run(tc.name, func(t *testing.T) { testMerged(t, tc.gradle, tc.want, tc.wantFile) })
+	}
+}
+
+func testMerged(t *testing.T, gradleLine string, want int, wantFile string) {
 	root := t.TempDir()
-	write(t, filepath.Join(root, "app", "build.gradle.kts"), "android {\n  defaultConfig {\n    targetSdk = 36\n  }\n}\n")
+	write(t, filepath.Join(root, "app", "build.gradle.kts"), "android {\n  defaultConfig {\n    "+gradleLine+"\n  }\n}\n")
 	write(t, filepath.Join(root, "app", "src", "main", "AndroidManifest.xml"),
 		`<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.CAMERA"/></manifest>`)
 	// The build output folder is created here rather than committed, since
@@ -191,14 +207,21 @@ func TestMergedManifestWins(t *testing.T) {
 </manifest>`)
 	p := &Project{Root: root}
 	a := readAndroidModule(p, filepath.Join(root, "app"), root)
-	if !a.Merged || a.TargetSDK != 35 {
-		t.Errorf("merged %v targetSdk %d, want the merged manifest's 35", a.Merged, a.TargetSDK)
+	if !a.Merged || a.TargetSDK != want {
+		t.Errorf("merged %v targetSdk %d, want %d", a.Merged, a.TargetSDK, want)
 	}
-	if _, ok := a.HasPermission("android.permission.ACCESS_FINE_LOCATION"); !ok {
+	if wantFile == "merged" {
+		if !strings.Contains(a.TargetSDKAt.File, "merged_manifest") || a.TargetSDKAt.Line != 2 {
+			t.Errorf("targetSdk from %s:%d, want the merged manifest, line 2", a.TargetSDKAt.File, a.TargetSDKAt.Line)
+		}
+	} else if a.TargetSDKAt.File != wantFile {
+		t.Errorf("targetSdk from %s, want %s", a.TargetSDKAt.File, wantFile)
+	}
+	if loc, ok := a.HasPermission("android.permission.ACCESS_FINE_LOCATION"); !ok || !strings.Contains(loc.File, "merged_manifest") {
 		t.Error("permission added by a library is missing")
 	}
-	if a.TargetSDKAt.Line != 2 {
-		t.Errorf("targetSdk line %d, want 2", a.TargetSDKAt.Line)
+	if loc, ok := a.HasPermission("android.permission.CAMERA"); !ok || loc.File != "app/src/main/AndroidManifest.xml" {
+		t.Errorf("the app's own permission should point at its own manifest, got %+v", loc)
 	}
 }
 

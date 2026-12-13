@@ -83,6 +83,23 @@ func TestInitThenCheck(t *testing.T) {
 	}
 }
 
+// A permission only one platform asks for mustn't make the other
+// platform's rules complain, straight after init.
+func TestInitOnePlatformPermission(t *testing.T) {
+	dir := copyProject(t, "flutter-good")
+	if code, _, errOut := runCLI("init", dir); code != 0 {
+		t.Fatal(errOut)
+	}
+	data, _ := os.ReadFile(filepath.Join(dir, "sailyard.yaml"))
+	if !strings.Contains(string(data), "platforms: [android]") {
+		t.Errorf("draft should limit microphone to Android:\n%s", data)
+	}
+	_, out, _ := runCLI("check", dir)
+	if strings.Contains(out, "apple.purpose-strings") {
+		t.Errorf("an Android-only permission produced an iOS finding:\n%s", out)
+	}
+}
+
 func TestCheckExitCodes(t *testing.T) {
 	cases := []struct {
 		args []string
@@ -95,6 +112,9 @@ func TestCheckExitCodes(t *testing.T) {
 		{[]string{"check", "--format", "xml", filepath.Join(projects, "rn-good")}, 2},
 		{[]string{"check", t.TempDir()}, 2},
 		{[]string{"check", "a", "b"}, 2},
+		{[]string{"check", "-h"}, 0},
+		{[]string{"check", "--nope"}, 2},
+		{[]string{"check", filepath.Join(projects, "expo-config-only")}, 1},
 		{[]string{"check", "--rules"}, 0},
 		{[]string{"doctor", filepath.Join(projects, "expo-good")}, 0},
 		{[]string{"version"}, 0},

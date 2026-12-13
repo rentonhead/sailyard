@@ -96,8 +96,18 @@ func Draft(p *detect.Project) []byte {
 		w("permissions: {}\n\n")
 	} else {
 		w("permissions:\n")
-		for _, name := range sortedKeys(perms) {
-			w("  %s:\n    reason:\n      en: %s\n", name, scalar(perms[name]))
+		for _, name := range sortedPermKeys(perms) {
+			dp := perms[name]
+			w("  %s:\n", name)
+			if len(dp.platforms) == 1 && p.IOS != nil && p.Android != nil {
+				w("    platforms: [%s]  # only the %s project asks for it\n", dp.platforms[0], dp.platforms[0])
+			}
+			w("    reason:\n")
+			if dp.text != "" {
+				w("      en: %s  # copied from the iOS project; move it if it isn't English\n", scalar(dp.text))
+			} else {
+				w("      en: \"\"\n")
+			}
 		}
 		w("\n")
 	}
@@ -127,27 +137,63 @@ func Draft(p *detect.Project) []byte {
 	return []byte(b.String())
 }
 
+type draftPermission struct {
+	text      string
+	platforms []string
+}
+
 // draftPermissions collects the permissions the native project asks for,
 // with the existing iOS usage description as the starting reason.
-func draftPermissions(p *detect.Project) map[string]string {
-	out := map[string]string{}
+func draftPermissions(p *detect.Project) map[string]*draftPermission {
+	out := map[string]*draftPermission{}
+	get := func(name string) *draftPermission {
+		if out[name] == nil {
+			out[name] = &draftPermission{}
+		}
+		return out[name]
+	}
 	if p.IOS != nil {
-		for key, v := range p.IOS.Keys {
+		for _, key := range sortedValueKeys(p.IOS.Keys) {
 			if name := detect.PermissionForIOSKey(key); name != "" {
-				out[name] = v.Value
+				dp := get(name)
+				if dp.text == "" {
+					dp.text = p.IOS.Keys[key].Value
+				}
+				if len(dp.platforms) == 0 {
+					dp.platforms = append(dp.platforms, "ios")
+				}
 			}
 		}
 	}
 	if p.Android != nil {
 		for _, perm := range p.Android.Permissions {
 			if name := detect.PermissionForAndroid(perm.Name); name != "" {
-				if _, ok := out[name]; !ok {
-					out[name] = ""
+				dp := get(name)
+				if len(dp.platforms) == 0 || dp.platforms[len(dp.platforms)-1] != "android" {
+					dp.platforms = append(dp.platforms, "android")
 				}
 			}
 		}
 	}
 	return out
+}
+
+func sortedPermKeys(m map[string]*draftPermission) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func sortedValueKeys(m map[string]detect.Value) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 func scalar(s string) string {
@@ -162,13 +208,4 @@ func scalar(s string) string {
 		return fmt.Sprintf("%q", s)
 	}
 	return strings.TrimSuffix(string(out), "\n")
-}
-
-func sortedKeys(m map[string]string) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }

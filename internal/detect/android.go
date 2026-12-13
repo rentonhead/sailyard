@@ -107,30 +107,52 @@ func readAndroidModule(p *Project, moduleDir, rootDir string) *Android {
 		resolveTargetSDK(p, a, gradle, gradleData, rootDir)
 	}
 
-	manifestPath := filepath.Join(moduleDir, "src", "main", "AndroidManifest.xml")
-	if merged := findMergedManifest(moduleDir); merged != "" {
-		manifestPath = merged
-		a.Merged = true
+	source := filepath.Join(moduleDir, "src", "main", "AndroidManifest.xml")
+	if m := readManifestFile(p, source); m != nil {
+		a.Sources = append(a.Sources, p.rel(source))
+		a.Permissions = m.permissions
+	} else {
+		a.Unread = append(a.Unread, p.rel(source))
 	}
-	data, err := os.ReadFile(manifestPath)
-	if err != nil {
+
+	// A merged manifest from an earlier build also has the permissions that
+	// libraries add. It may be out of date, so the project's own files win
+	// where both have an answer.
+	merged := findMergedManifest(moduleDir)
+	if merged == "" {
+		p.note("Read " + p.rel(source) + " only. Libraries can add Android permissions of their own; after a build, Sailyard also reads the merged manifest.")
 		return a
 	}
-	m, err := parseAndroidManifest(data, p.rel(manifestPath))
-	if err != nil {
-		p.note("Couldn't read " + p.rel(manifestPath) + ": " + err.Error())
+	m := readManifestFile(p, merged)
+	if m == nil {
 		return a
 	}
-	a.Sources = append(a.Sources, p.rel(manifestPath))
-	a.Permissions = m.permissions
-	if a.Merged && m.targetSDK > 0 {
+	a.Merged = true
+	a.Sources = append(a.Sources, p.rel(merged))
+	for _, perm := range m.permissions {
+		if _, ok := a.HasPermission(perm.Name); !ok {
+			a.Permissions = append(a.Permissions, perm)
+		}
+	}
+	if a.TargetSDK == 0 && m.targetSDK > 0 {
 		a.TargetSDK, a.TargetSDKNote = m.targetSDK, ""
-		a.TargetSDKAt = &Value{strconv.Itoa(m.targetSDK), p.rel(manifestPath), m.targetLine}
+		a.TargetSDKAt = &Value{strconv.Itoa(m.targetSDK), p.rel(merged), m.targetLine}
 	}
-	if !a.Merged {
-		p.note("Read " + p.rel(manifestPath) + " only. Libraries can add Android permissions of their own; after a build, Sailyard reads the merged manifest instead.")
-	}
+	p.note("Also read " + p.rel(merged) + " from an earlier build. If you've changed dependencies since, build again.")
 	return a
+}
+
+func readManifestFile(p *Project, path string) *androidManifest {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	m, err := parseAndroidManifest(data, p.rel(path))
+	if err != nil {
+		p.note("Couldn't read " + p.rel(path) + ": " + err.Error())
+		return nil
+	}
+	return m
 }
 
 var gradleTarget = regexp.MustCompile(`(?m)^[ \t]*targetSdk(?:Version)?\b[ \t]*(?:=|[ \t])[ \t]*(.+?)[ \t]*$`)

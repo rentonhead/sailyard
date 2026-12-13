@@ -77,12 +77,20 @@ func versionString() string {
 	return version
 }
 
+// errUsage means the command line was wrong and the problem has already
+// been printed.
+var errUsage = errors.New("usage")
+
 // parseArgs parses flags that may come before or after the path argument.
+// It prints its own errors; flag.ErrHelp means -h was given.
 func parseArgs(flags *flag.FlagSet, args []string) (string, error) {
 	var positional []string
 	for {
 		if err := flags.Parse(args); err != nil {
-			return "", err
+			if errors.Is(err, flag.ErrHelp) {
+				return "", err
+			}
+			return "", errUsage
 		}
 		if flags.NArg() == 0 {
 			break
@@ -96,7 +104,16 @@ func parseArgs(flags *flag.FlagSet, args []string) (string, error) {
 	case 1:
 		return positional[0], nil
 	}
-	return "", fmt.Errorf("expected one path, got %d: %s", len(positional), strings.Join(positional, " "))
+	fmt.Fprintf(flags.Output(), "sailyard %s: expected one path, got %d: %s\n", flags.Name(), len(positional), strings.Join(positional, " "))
+	return "", errUsage
+}
+
+// argsExit is the exit code for a parseArgs error: 0 for -h, 2 otherwise.
+func argsExit(err error) int {
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	return 2
 }
 
 func newFlags(name, summary string, stderr io.Writer) *flag.FlagSet {
@@ -146,7 +163,7 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 	print := flags.Bool("print", false, "print the draft instead of writing sailyard.yaml")
 	dir, err := parseArgs(flags, args)
 	if err != nil {
-		return 2
+		return argsExit(err)
 	}
 	p, ok := detectProject(dir, stderr)
 	if !ok {
@@ -214,7 +231,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	list := flags.Bool("rules", false, "list the rules, their sources and when each source was last checked")
 	dir, err := parseArgs(flags, args)
 	if err != nil {
-		return 2
+		return argsExit(err)
 	}
 	if *format != "text" && *format != "json" && *format != "sarif" {
 		fmt.Fprintf(stderr, "sailyard: unknown format %q (use text, json or sarif)\n", *format)
@@ -278,7 +295,7 @@ func runDoctor(args []string, stdout, stderr io.Writer) int {
 	flags := newFlags("doctor", "Shows what Sailyard found in the project, and which build tools are installed.", stderr)
 	dir, err := parseArgs(flags, args)
 	if err != nil {
-		return 2
+		return argsExit(err)
 	}
 	p, err := detect.Detect(dir)
 	if err != nil {

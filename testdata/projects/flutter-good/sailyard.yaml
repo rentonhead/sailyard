@@ -19,6 +19,10 @@ data:
     via: sentry
 
 permissions:
+  microphone:
+    platforms: [android]
+    reason:
+      en: Record a voice note on Android.
   photos:
     reason:
       en: Attach photos to your tide notes.

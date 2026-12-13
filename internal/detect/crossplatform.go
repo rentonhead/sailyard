@@ -144,6 +144,7 @@ func readExpoConfig(p *Project) *expoConfig {
 	path := filepath.Join(p.Root, "app.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
+		p.note("There's no app.json, so Sailyard can't see the app's Expo config.")
 		return nil
 	}
 	var wrapper struct {

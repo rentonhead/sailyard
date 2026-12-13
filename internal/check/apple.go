@@ -16,6 +16,16 @@ func init() {
 	register("apple.export-compliance-key", appleExportCompliance)
 }
 
+// unsure softens a "key is missing" finding when Sailyard couldn't read one
+// of the files the key could be in.
+func unsure(c *Context, f Finding) Finding {
+	if unread := c.Project.IOS.Unread; len(unread) > 0 {
+		f.Severity = Warning
+		f.Message += " Sailyard couldn't read " + strings.Join(unread, ", ") + ", so it may be there."
+	}
+	return f
+}
+
 // plistWhere describes where Info.plist keys go for this project.
 func plistWhere(c *Context) string {
 	ios := c.Project.IOS
@@ -61,7 +71,7 @@ func applePurposeStrings(c *Context, r *Rule) []Finding {
 	var out []Finding
 	for _, name := range sortedPermissionNames(c) {
 		spec := detect.PermissionByName(name)
-		if spec == nil || len(spec.IOSKeys) == 0 {
+		if spec == nil || len(spec.IOSKeys) == 0 || !c.Manifest.Permissions[name].On("ios") {
 			continue
 		}
 		found := false
@@ -79,7 +89,7 @@ func applePurposeStrings(c *Context, r *Rule) []Finding {
 			f.Severity = Warning
 			f.Message += " A config plugin may add it at build time, but its default text is generic. Set your own."
 		}
-		out = append(out, f)
+		out = append(out, unsure(c, f))
 	}
 	for _, key := range sortedKeys(ios.Keys) {
 		v := ios.Keys[key]
@@ -98,12 +108,12 @@ func applePrivacyManifest(c *Context, r *Rule) []Finding {
 	}
 	switch {
 	case ios.Generated:
-		f := at("app.json", 0, "No privacy manifest is set in app.json. If the app's own code uses required reason APIs, declare them in expo.ios.privacyManifests.")
+		f := at("app.json", 0, "No privacy manifest is set in app.json. If the app's code, or a library without a privacy manifest of its own, uses required reason APIs, declare them in expo.ios.privacyManifests.")
 		f.Severity = Info
-		f.Fix = "Add expo.ios.privacyManifests to app.json with the required reason APIs the app uses. Libraries ship their own manifests."
+		f.Fix = "Check which required reason APIs the app uses and declare them in expo.ios.privacyManifests in app.json."
 		return []Finding{f}
 	case c.Project.Framework == detect.Flutter:
-		f := at("ios/Runner", 0, "The app target has no PrivacyInfo.xcprivacy. Flutter plugins ship their own, so this only matters if the app's own native code uses required reason APIs.")
+		f := at("ios/Runner", 0, "The app target has no PrivacyInfo.xcprivacy. Plugins that include their own privacy manifest cover their own API use. Add one to the app if its own code, or a plugin without a manifest, uses required reason APIs.")
 		f.Severity = Info
 		return []Finding{f}
 	}
@@ -120,7 +130,7 @@ func appleTracking(c *Context, r *Rule) []Finding {
 	}
 	f := c.inManifest([]string{"tracking"}, "sailyard.yaml says the app tracks people, but %s has no NSUserTrackingUsageDescription, so it can't ask for permission.", plistWhere(c))
 	f.Fix = r.Fix + plistHowTo(c)
-	return []Finding{f}
+	return []Finding{unsure(c, f)}
 }
 
 func appleExportCompliance(c *Context, r *Rule) []Finding {

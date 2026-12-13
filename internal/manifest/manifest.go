@@ -78,6 +78,8 @@ type DataItem struct {
 
 type Permission struct {
 	Reason map[string]string `yaml:"reason"`
+	// Platforms limits the permission to ios or android. Empty means both.
+	Platforms []string `yaml:"platforms"`
 	// CoreFunction says the permission is needed for the app's core
 	// function. Google Play asks for this for broad photo and video access.
 	CoreFunction bool `yaml:"core_function"`
@@ -194,6 +196,19 @@ func (d *Doc) ItemLine(i int, path ...string) int {
 		return d.Line(path...)
 	}
 	return n.Content[i].Line
+}
+
+// On reports whether the permission applies to the platform.
+func (p Permission) On(platform string) bool {
+	if len(p.Platforms) == 0 {
+		return true
+	}
+	for _, pl := range p.Platforms {
+		if pl == platform {
+			return true
+		}
+	}
+	return false
 }
 
 // Languages returns the app's languages, defaulting to English.

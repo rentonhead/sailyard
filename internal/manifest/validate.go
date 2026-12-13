@@ -110,6 +110,11 @@ func (d *Doc) Validate(knownAdNetworks []string) []Problem {
 	}
 
 	for _, name := range sortedNames(m.Permissions) {
+		for _, pl := range m.Permissions[name].Platforms {
+			if pl != "ios" && pl != "android" {
+				add(d.Line("permissions", name, "platforms"), false, "permissions.%s.platforms: %q should be ios or android.", name, pl)
+			}
+		}
 		if detect.PermissionByName(name) == nil {
 			var names []string
 			for _, s := range detect.Permissions() {

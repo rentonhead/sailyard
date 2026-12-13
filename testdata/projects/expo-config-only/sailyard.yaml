@@ -1,0 +1,5 @@
+app:
+  name: Tide Notes
+  framework: react-native
+  links:
+    privacy_policy: https://example.com/privacy

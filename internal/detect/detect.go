@@ -46,6 +46,9 @@ type IOS struct {
 	PrivacyManifestInConfig bool `json:"privacy_manifest_in_config,omitempty"`
 	// Sources lists the files the keys were read from.
 	Sources []string `json:"sources,omitempty"`
+	// Unread lists files that should hold keys but couldn't be read, so a
+	// missing key may not really be missing.
+	Unread []string `json:"unread,omitempty"`
 }
 
 // Value is a configuration value and where it was found.
@@ -68,6 +71,7 @@ type Android struct {
 	Merged    bool     `json:"merged,omitempty"`
 	Generated bool     `json:"generated,omitempty"`
 	Sources   []string `json:"sources,omitempty"`
+	Unread    []string `json:"unread,omitempty"`
 }
 
 // Located is a named item and where it was found.
