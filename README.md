@@ -5,7 +5,7 @@
 Sailyard is an open-source toolkit for the parts of mobile app development that AI coding agents usually get wrong: consistent UI, privacy policies and store forms, store review rules, and the release process. It's meant to work the same way whether the app is written in React Native, Flutter, SwiftUI or Jetpack Compose.
 
 > [!IMPORTANT]
-> **Early days.** The first piece works: `sailyard init` and `sailyard check` read React Native (including Expo), Flutter, SwiftUI and Jetpack Compose projects and run 16 checks. The UI kit, the legal documents, releasing and the MCP server are still design documents. Nothing has been released yet, so for now you build it from source.
+> **Early days.** Two pieces work. `sailyard init` and `sailyard check` read React Native (including Expo), Flutter, SwiftUI and Jetpack Compose projects and run 16 checks. `sailyard ui init` writes a theme, buttons, a tab bar and an icon map in one of five design languages. Components beyond those, the legal documents, releasing and the MCP server are still design documents. Nothing has been released yet, so for now you build it from source.
 
 ## Why
 
@@ -69,6 +69,7 @@ Other useful commands:
 - `sailyard check --format json` for scripts and agents, `--format sarif` for GitHub code scanning. The exit code is 1 when there are errors.
 - `sailyard check --rules` lists every rule with the Apple or Google page it's based on and the date that page was last checked.
 - `sailyard doctor` shows what Sailyard found in a project, which helps when a result looks wrong.
+- `sailyard ui languages` lists the design languages, `sailyard ui preview > preview.html` shows them side by side, and `sailyard ui init` writes the theme into the project. See [the UI kit](docs/ui-kit.md#whats-built).
 
 In a monorepo, point it at the app's folder. If you point it at the root, it lists the folders that look like apps.
 

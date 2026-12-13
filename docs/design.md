@@ -1,6 +1,6 @@
 # Design
 
-> Status: **proposal, partly built**. Project detection, `sailyard.yaml` parsing and the store check work today (`sailyard init`, `check` and `doctor`). Everything else on this page is still a plan. The questions we haven't answered are at the end. Comments are welcome in Discussions or as PRs to this file.
+> Status: **proposal, partly built**. Project detection, `sailyard.yaml` parsing, the store check and the first part of the UI kit work today (`sailyard init`, `check`, `doctor` and `ui init`). Everything else on this page is still a plan. The questions we haven't answered are at the end. Comments are welcome in Discussions or as PRs to this file.
 
 ## The problem
 
@@ -70,6 +70,10 @@ ads:
   personalized: true      # needs a certified consent platform in the EEA, UK and Switzerland
 
 tracking: false
+
+ui:
+  language: friendly      # one of the design languages in ui/languages.yaml
+  accent: "#cf432c"        # optional: the brand colour the scales are built from
 ```
 
 The data types will have their own vocabulary, mapped to the categories Apple uses for App Privacy details and the ones Google uses for the Play Data safety form. The two stores don't use the same categories, and keeping the mapping right is one of the main jobs of this project.
@@ -104,7 +108,7 @@ sailyard init                 detect the framework and draft sailyard.yaml
 sailyard check                run store-readiness rules (text, JSON or SARIF output)
 sailyard legal build          generate legal documents into ./legal
 sailyard legal forms          answers for App Store privacy details and Play Data safety
-sailyard ui init              add design tokens and a theme for this project's framework
+sailyard ui init              add design tokens, a theme, buttons, a tab bar and icons
 sailyard ui add <name>        copy a component or screen into the project
 sailyard ui diff              compare copied components with the current upstream version
 sailyard agents               write or refresh AGENTS.md and the other instruction files
@@ -114,7 +118,7 @@ sailyard doctor               check the local toolchain
 sailyard mcp                  start the MCP server (stdio)
 ```
 
-Today `init`, `check` and `doctor` work. The rest are planned.
+Today `init`, `check`, `doctor`, `ui init`, `ui languages` and `ui preview` work. The rest are planned.
 
 The CLI is written in Go and ships as a single binary with no runtime to install: through Homebrew, as a direct download, and through npm (as platform-specific binaries, the way esbuild is distributed), so `npx sailyard` also works. See [Performance](#performance) for why.
 

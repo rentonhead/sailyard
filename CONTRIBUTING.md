@@ -52,9 +52,15 @@ Where things are:
 | `internal/check` | the rules' logic and the text, JSON and SARIF output |
 | `rules/` | one YAML file per rule: title, severity, source and fix |
 | `sdk-catalog/sdks.yaml` | the SDKs Sailyard recognises |
+| `ui/languages.yaml`, `ui/icons.yaml` | the design languages and the icon map |
+| `internal/ui` | colour scales, themes, and the code written for each framework |
 | `testdata/projects` | small hand-written projects, a passing and a failing one per framework |
 
 **Adding a rule.** Write `rules/<id>.yaml` with the source page and the date you read it, add a function to `internal/check` and register it under the same id, then make the failing test projects break it and update the expected lists in `internal/check/check_test.go`. The passing projects must stay clean.
+
+**Adding a design language.** Add an entry to `ui/languages.yaml`. The tests build it and check every text and background pair for contrast in light and dark mode. Run `sailyard ui preview` and look at it before you open the PR.
+
+**Adding an icon.** Add a line to `ui/icons.yaml` with the glyph name in every set, and check each name against the set itself. SF Symbols names must exist in iOS 17.
 
 **Adding an SDK.** Add an entry to `sdk-catalog/sdks.yaml` with its package names. If you add what data it collects, link the vendor's page for every claim.
 

@@ -1,18 +1,43 @@
 # UI kit
 
-> Status: **proposal**.
+> Status: **partly built**. Design languages, colour scales, themes for all four frameworks, buttons, a tab bar and the icon map work today. See [What's built](#whats-built). The rest of this page is still a plan.
 
 The goal isn't one more component library. It's to make an AI agent produce screens that look like they belong to the same app, in whichever of the four frameworks the app uses, without anyone pasting colour codes into prompts.
 
 What's in it:
 
-1. **Design tokens**: colours, type, spacing and so on, defined once.
-2. **Fonts**: a few tested pairings of free, openly licensed fonts, or the system font.
-3. **Icons**: one icon vocabulary that maps to the right glyphs on each platform.
-4. **Components**: building blocks for each framework, including navigation (tab bar, header, segmented control), styled by the tokens.
-5. **Illustrations**: a detailed, consistent set for onboarding, empty states, errors and permission prompts, recoloured from the tokens.
-6. **Screens**: complete, working screens for the flows almost every app needs.
-7. **Agent instructions**: short files that tell the agent what exists and what the rules are.
+1. **Design languages**: complete looks to start from, each with its own colours, type, corners, density and depth.
+2. **Design tokens**: colours, type, spacing and so on, defined once.
+3. **Fonts**: a few tested pairings of free, openly licensed fonts, or the system font.
+4. **Icons**: one icon vocabulary that maps to the right glyphs on each platform.
+5. **Components**: building blocks for each framework, including navigation (tab bar, header, segmented control), styled by the tokens.
+6. **Illustrations**: a detailed, consistent set for onboarding, empty states, errors and permission prompts, recoloured from the tokens.
+7. **Screens**: complete, working screens for the flows almost every app needs.
+8. **Agent instructions**: short files that tell the agent what exists and what the rules are.
+
+## Design languages
+
+A design language is a whole look, not just a colour. Each one sets the accent colour, how warm or cool the greys are, the fonts, the type weights, the corner radii, how tall controls are, whether cards use shadows or borders, and how heavy the icons are. An app picks one in `sailyard.yaml` and can swap in its brand colour:
+
+```yaml
+ui:
+  language: friendly
+  accent: "#cf432c"
+```
+
+| Language | Feels | Fonts | Corners | Depth |
+| --- | --- | --- | --- | --- |
+| Neutral | clean and quiet, gets out of the way | Inter | medium | hairline borders and a light shadow |
+| Modern | soft shadows, larger corners, confident headings | Plus Jakarta Sans, Inter | large | shadows |
+| Friendly | round, warm and roomy, pill buttons | Nunito, Figtree | very round | shadows |
+| Editorial | serif headings on paper-coloured backgrounds | Lora, Source Sans 3 | small | borders |
+| Technical | dense, precise, squared off | IBM Plex Sans, JetBrains Mono | very small | borders |
+
+The languages live in [`ui/languages.yaml`](../ui/languages.yaml). `sailyard ui languages` lists them and `sailyard ui preview > preview.html` shows each one on a phone screen in light and dark mode.
+
+**Colour scales.** From one accent colour the generator builds eleven steps (50 to 950) in OKLCH, a colour space where equal lightness looks equally light whatever the hue. The accent keeps its exact value in the step closest to its lightness. Next to it come a grey scale tinted by the language, a quieter secondary scale, a tertiary scale, and scales for danger, success, warning and info. Colours outside the sRGB gamut lose saturation until they fit, rather than being clipped.
+
+**Contrast is checked, not hoped for.** Every text and background pair the components use is tested in light and dark mode: body text at 7:1 against the page, other text at 4.5:1, and buttons, borders of fields and focus rings at 3:1 (WCAG 2.2). The test runs for every language and for 300 random accent colours. If an accent is too light to carry white text, the button uses dark text; if it doesn't stand out from the page, the button moves to a darker step of the same scale.
 
 ## Copied into your project, not installed
 
@@ -37,13 +62,13 @@ Tokens are written in the [Design Tokens Community Group format](https://www.des
 
 | Tier | Example | Who uses it |
 | --- | --- | --- |
-| Base | `color.green.600`, `space.4` | only the semantic tier |
-| Semantic | `color.surface.default`, `color.text.muted`, `color.action.primary` | components and screens |
-| Component | `button.primary.background` | a single component, rarely needed |
+| Base | `color.accent.600`, `color.neutral.100`, `space.4` | only the semantic tier |
+| Semantic | `color.surface.default`, `color.text.muted`, `color.action.default` | components and screens |
+| Component | `button.primary.background` | a single component, rarely needed (not generated yet) |
 
-Components and screens only reference the semantic tier. Changing a brand colour then means changing a single base token.
+Components and screens only use the semantic tier. Both tiers are generated: to change the brand colour, change `ui.accent` in `sailyard.yaml` and run the generator again. The scales and every semantic colour are rebuilt, and contrast is checked again. The semantic files hold resolved colours rather than references to base tokens, because some of them, such as dark-mode surfaces, fall between two steps of a scale.
 
-Categories: colour (with light and dark values for every semantic token), typography, spacing, corner radius, elevation and shadow, motion (duration and easing), opacity, and state layers for pressed, focused and disabled. There are also accessibility tokens: minimum touch target, focus ring, and the contrast pairs the generator checks.
+Categories today: colour (with light and dark values for every semantic token), typography, spacing, corner radius, control size and motion (duration and easing). Planned: elevation and shadow, opacity, state layers for pressed, focused and disabled, and accessibility tokens such as the minimum touch target.
 
 ```json
 {
@@ -51,7 +76,11 @@ Categories: colour (with light and dark values for every semantic token), typogr
     "text": {
       "default": {
         "$type": "color",
-        "$value": "{color.neutral.900}"
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.0941, 0.102],
+          "hex": "#17181a"
+        }
       }
     }
   },
@@ -69,8 +98,8 @@ The generator turns the tokens into what each platform expects:
 | --- | --- |
 | React Native | a typed TypeScript theme object and a `useTheme()` hook |
 | Flutter | `ThemeData` plus a `ThemeExtension` for tokens Material doesn't have |
-| SwiftUI | `Color` and `Font` extensions, asset catalog colours for light and dark mode, and an environment value for spacing |
-| Compose | a `MaterialTheme` colour scheme and typography, plus a `CompositionLocal` for the rest |
+| SwiftUI | `AppColor` with light and dark values, `AppFont` with Dynamic Type, and constants for spacing and corners |
+| Compose | a `MaterialTheme` colour scheme, typography and shapes, plus a `CompositionLocal` for the rest |
 
 One rule for the generator: **values are shared, behaviour is not**. Spacing and colour are the same everywhere. Elevation, motion curves and press feedback follow each platform. A button on iOS dims when pressed, and on Android it shows a ripple. Making both behave the same would make both feel wrong.
 
@@ -78,7 +107,7 @@ One rule for the generator: **values are shared, behaviour is not**. Spacing and
 
 **The default is the system font.** It's what makes an iOS app feel like iOS and an Android app feel like Android, and it adds nothing to the app's size. On Apple platforms that means using the system font APIs (`Font.system` in SwiftUI). Apple's licence only allows the downloadable SF Pro files to be used for design mock-ups, so they can't be bundled into an app or used on Android or the web ([Apple fonts](https://developer.apple.com/fonts/)).
 
-For apps that want their own voice, the kit offers pairings of free fonts. Every font below is under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/), and Google Fonts lists Turkish among its supported languages (checked 2026-12-13):
+For apps that want their own voice, each design language comes with a pairing of free fonts. Every font below is under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/), and Google Fonts lists Turkish among its supported languages (checked 2026-12-13):
 
 | Pairing | Headings | Body | Feels |
 | --- | --- | --- | --- |
@@ -220,7 +249,29 @@ The full docs go to agents in two other forms: as MCP resources, and as an [llms
 
 ## Performance budgets
 
-Each recipe has to meet the per-framework budget described in [design.md](design.md#performance), and CI measures it. A recipe that looks right but drops frames, or adds a megabyte to the app, isn't finished.
+Each recipe has to meet the per-framework budget described in [design.md](design.md#performance), and a test will measure it. A recipe that looks right but drops frames, or adds a megabyte to the app, isn't finished.
+
+## What's built
+
+`sailyard ui init` detects the framework and writes these files. It never overwrites one: if any of them exists, it writes nothing and lists them.
+
+| Framework | Files | What's in them | Checked by |
+| --- | --- | --- | --- |
+| SwiftUI | `Theme/AppTheme.swift`, `AppButtonStyle.swift`, `AppIcon.swift` in the app's source folder | colours that follow light and dark mode, the type scale with Dynamic Type, spacing, corners, `.appCard()`, button styles (`.appPrimary`, `.appSecondary`, `.appGhost`, `.appDestructive`), `.appChrome()` to tint the system tab bar, and the icon map as SF Symbols | type-checked with `swiftc` against the iOS 17 SDK |
+| React Native | `theme/tokens.ts`, `theme/index.ts`, `components/Button.tsx`, `components/TabBar.tsx` (under `src/` if there is one) | `useTheme()`, a `Button` with four variants and a loading state, and a `TabBar` with badges and accessibility roles | type-checked with `tsc --strict` against React Native 0.86 |
+| Flutter | `lib/theme/app_theme.dart`, `app_button.dart`, `app_icons.dart` | `ThemeData` for light and dark with every `ColorScheme` role set, a `ThemeExtension` with the rest of the colours, themed buttons, cards and `NavigationBar`, `AppButton`, and the icon map as Material icons | **not compiled yet**: every API name was checked against Flutter's source |
+| Compose | `ui/theme/AppTheme.kt`, `AppComponents.kt` in the app's package | `AppTheme { }` with every `ColorScheme` role, `Typography` and `Shapes`, `AppTheme.colors`, `AppButton` and `AppTabBar` | **not compiled yet**: every API name was checked against the Material 3 API file; needs material3 1.4 or later |
+| All | `ui/tokens/*.json` | the same values as design tokens in the DTCG 2025.10 format, with a resolver for light and dark | parsed in tests |
+
+On iOS, the tab bar stays the system's own and the theme only tints it. That keeps its platform look, its accessibility and its iPad behaviour. In Flutter and Compose, Material's own buttons and navigation bar are themed, and the `App…` wrappers add what Material doesn't have, such as the destructive style.
+
+**Icons.** [`ui/icons.yaml`](../ui/icons.yaml) maps 82 meanings (settings, delete, share, …) to SF Symbols, Material Symbols, Flutter's `Icons`, Phosphor and Lucide. Every name was checked against the set itself on 2026-12-14, and every SF Symbol exists in iOS 17. SwiftUI and Flutter get the map as code, because their icons come with the platform. React Native and Compose need icon files in the app, so `sailyard ui icons add` comes next for them.
+
+**Not done yet:**
+
+- Fonts: themes use the system font until the language's fonts are added by hand. `sailyard ui fonts add` will download, subset and wire them in.
+- The other components (`TextField`, `Card` and `ListRow` for every framework, sheets, dialogs and the rest) and the screens.
+- Compiling the Flutter and Compose output in tests.
 
 ## How we'll know it works
 
