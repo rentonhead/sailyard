@@ -28,6 +28,13 @@ type Manifest struct {
 	Payments    Payments              `yaml:"payments"`
 	Ads         *Ads                  `yaml:"ads"`
 	Tracking    bool                  `yaml:"tracking"`
+	UI          *UI                   `yaml:"ui"`
+}
+
+// UI picks the UI kit's design language and, optionally, the brand colour.
+type UI struct {
+	Language string `yaml:"language"`
+	Accent   string `yaml:"accent"`
 }
 
 type App struct {

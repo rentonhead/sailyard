@@ -2,6 +2,7 @@ package manifest
 
 import (
 	"fmt"
+	"github.com/rentonhead/sailyard/internal/ui/theme"
 	"regexp"
 	"sort"
 	"strings"
@@ -64,6 +65,19 @@ func (d *Doc) Validate(knownAdNetworks []string) []Problem {
 		add(d.Line("app", "framework"), false, "app.framework is empty. Use one of: %s.", strings.Join(frameworks, ", "))
 	case !oneOf(m.App.Framework, frameworks):
 		add(d.Line("app", "framework"), false, "app.framework %q isn't one of: %s.", m.App.Framework, strings.Join(frameworks, ", "))
+	}
+	if m.UI != nil {
+		lang, err := theme.Find(m.UI.Language)
+		switch {
+		case m.UI.Language == "":
+			add(d.Line("ui"), false, "ui.language is empty. Use one of: %s.", strings.Join(theme.IDs(), ", "))
+		case err != nil:
+			add(d.Line("ui", "language"), false, "ui.language %q isn't one of: %s.", m.UI.Language, strings.Join(theme.IDs(), ", "))
+		case m.UI.Accent != "":
+			if _, err := theme.Build(lang, m.UI.Accent); err != nil {
+				add(d.Line("ui", "accent"), false, "ui.accent: %v.", err)
+			}
+		}
 	}
 	for i, l := range m.App.Languages {
 		if !languageCode.MatchString(l) {

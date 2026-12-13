@@ -34,6 +34,7 @@ Commands:
   init      detect the project and draft sailyard.yaml
   check     run the App Store and Google Play checks
   doctor    show what Sailyard found in the project, and which tools are installed
+  ui        design languages, themes, buttons, tab bars and icons (sailyard ui -h)
   version   print the version
 
 The path defaults to the current directory.
@@ -54,6 +55,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runInit(args[1:], stdout, stderr)
 	case "check":
 		return runCheck(args[1:], stdout, stderr)
+	case "ui":
+		return runUI(args[1:], stdout, stderr)
 	case "doctor":
 		return runDoctor(args[1:], stdout, stderr)
 	case "version", "-version", "--version":

@@ -134,6 +134,9 @@ func Draft(p *detect.Project) []byte {
 	w("# true if the app links its data with other companies' data for ads,\n")
 	w("# or shares it with data brokers (Apple's definition of tracking)\n")
 	w("tracking: %t\n", tracking)
+	w("\n# The UI kit's look: a design language and, if you like, your brand colour.\n")
+	w("# `sailyard ui languages` lists the languages; `sailyard ui init` writes the theme.\n")
+	w("# ui:\n#   language: neutral\n#   accent: \"#2f6fe4\"\n")
 	return []byte(b.String())
 }
 

@@ -169,3 +169,32 @@ func TestScalarQuoting(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateUI(t *testing.T) {
+	base := "app:\n  name: X\n  framework: swiftui\n"
+	cases := map[string]string{
+		"ui:\n  language: friendly\n":                        "",
+		"ui:\n  language: friendly\n  accent: \"#cf432c\"\n": "",
+		"ui:\n  language: fancy\n":                           "ui.language",
+		"ui:\n  language: neutral\n  accent: \"#808080\"\n":  "ui.accent",
+		"ui:\n  accent: \"#2f6fe4\"\n":                       "ui.language is empty",
+	}
+	for yml, want := range cases {
+		doc, err := Parse([]byte(base+yml), "sailyard.yaml")
+		if err != nil {
+			t.Fatalf("%q: %v", yml, err)
+		}
+		var got []string
+		for _, p := range doc.Validate(nil) {
+			if strings.HasPrefix(p.Message, "ui.") {
+				got = append(got, p.Message)
+			}
+		}
+		switch {
+		case want == "" && len(got) > 0:
+			t.Errorf("%q: unexpected %v", yml, got)
+		case want != "" && (len(got) != 1 || !strings.Contains(got[0], want)):
+			t.Errorf("%q: got %v, want one problem about %s", yml, got, want)
+		}
+	}
+}
