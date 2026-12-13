@@ -58,3 +58,17 @@ func TestParseHex(t *testing.T) {
 		}
 	}
 }
+
+func TestHueDrift(t *testing.T) {
+	// A yellow scale must turn towards orange as it darkens, not olive.
+	s := NewScale(MustHex("#f5c518"))
+	dark := s.Step(900).OKLCH().H
+	if seed := MustHex("#f5c518").OKLCH().H; dark > seed-10 {
+		t.Errorf("dark yellow hue %.1f should be well below the seed's %.1f", dark, seed)
+	}
+	// And a scale's ends stay close to its hue where drift is small.
+	v := NewScale(MustHex("#7c3aed"))
+	if d := math.Abs(v.Step(950).OKLCH().H - v.Hue); d > 5 {
+		t.Errorf("violet drifted %.1f degrees", d)
+	}
+}

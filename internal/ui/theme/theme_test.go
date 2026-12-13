@@ -2,6 +2,7 @@ package theme
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 	"testing"
 
@@ -26,6 +27,7 @@ var pairs = []struct {
 	{"link", "background", 4.5},
 	{"link", "surface", 4.5},
 	{"action", "background", 3},
+	{"actionGradient", "background", 3},
 	{"borderStrong", "background", 3},
 	{"borderStrong", "surface", 3},
 	{"focus", "background", 3},
@@ -50,6 +52,7 @@ var pairs = []struct {
 	{"onSurfaceVariant", "surfaceContainerHighest", 4.5},
 	{"onPrimaryFixed", "primaryFixed", 4.5},
 	{"onPrimaryFixedVariant", "primaryFixed", 4.5},
+	{"onAction", "actionGradient", 4.5},
 }
 
 func checkContrast(t *testing.T, th Theme, label string) {
@@ -62,6 +65,7 @@ func checkContrast(t *testing.T, th Theme, label string) {
 				t.Errorf("%s %s: %s %s on %s %s is %.2f:1, want %.1f:1",
 					label, mode, p.fg, m.Get(p.fg).Hex(), p.bg, m.Get(p.bg).Hex(), got, p.min)
 			}
+
 		}
 	}
 }
@@ -90,23 +94,35 @@ func TestLanguagesAreReadable(t *testing.T) {
 
 // Whatever accent an app picks, the theme has to stay readable.
 func TestAnyAccentIsReadable(t *testing.T) {
-	l, err := Find("neutral")
-	if err != nil {
-		t.Fatal(err)
-	}
 	accents := []string{"#ffd60a", "#00ff00", "#ff0000", "#0000ff", "#00ffff", "#ff00ff", "#1b1b3a", "#f5c2c7", "#7a5c00", "#ff9500"}
 	r := rand.New(rand.NewSource(1))
 	for len(accents) < 300 {
 		accents = append(accents, fmt.Sprintf("#%06x", r.Intn(1<<24)))
 	}
-	for _, a := range accents {
-		th, err := Build(l, a)
-		if err != nil {
-			continue // almost grey; Build says so
-		}
-		checkContrast(t, th, a)
-		if t.Failed() {
-			return
+	// Every language: tinted pages and harmonies differ between them.
+	for _, id := range IDs() {
+		l, _ := Find(id)
+		for _, a := range accents {
+			th, err := Build(l, a)
+			if err != nil {
+				continue // almost grey; Build says so
+			}
+			checkContrast(t, th, id+" "+a)
+			for _, m := range []Mode{th.Light, th.Dark} {
+				for _, s := range []string{"danger", "success", "warning", "info"} {
+					if d := color.Distance(m.Get(s), m.Get("action")); d < apart && s == "danger" {
+						t.Errorf("%s %s dark=%v: danger %s is only %.3f from action %s",
+							id, a, m.Dark, m.Get(s).Hex(), d, m.Get("action").Hex())
+					}
+				}
+				// Material's primary is the same colour as the app's action.
+				if p := m.Get("primary"); p != m.Get("action") {
+					t.Errorf("%s %s dark=%v: Material primary %s isn't action %s", id, a, m.Dark, p.Hex(), m.Get("action").Hex())
+				}
+			}
+			if t.Failed() {
+				return
+			}
 		}
 	}
 }
@@ -181,5 +197,40 @@ func TestIcons(t *testing.T) {
 		if ic.Name[0] < 'a' || ic.Name[0] > 'z' {
 			t.Errorf("%s should start with a lower-case letter", ic.Name)
 		}
+	}
+}
+
+func hueDiff(a, b float64) float64 { return math.Abs(math.Mod(a-b+540, 360) - 180) }
+
+func TestColorTheory(t *testing.T) {
+	for _, id := range IDs() {
+		l, _ := Find(id)
+		th, _ := Build(l, "")
+		accent := th.Accent.OKLCH().H
+		if d := hueDiff(th.Scale("tertiary").Hue, accent); math.Abs(d-math.Min(harmonies[l.Harmony], 360-harmonies[l.Harmony])) > 0.5 {
+			t.Errorf("%s: tertiary is %.1f degrees from the accent, want %s (%.0f)", id, d, l.Harmony, harmonies[l.Harmony])
+		}
+		// Status colours lean towards the accent but stay what they are.
+		bands := map[string][2]float64{"danger": {18, 40}, "success": {135, 165}, "warning": {50, 85}, "info": {225, 265}}
+		for name, b := range bands {
+			if h := th.Scale(name).Hue; h < b[0] || h > b[1] {
+				t.Errorf("%s: %s hue %.1f left its band %v", id, name, h, b)
+			}
+		}
+		// Dark mode mutes the accent: the dark action holds less colour
+		// than the full accent would at the same lightness.
+		act := th.Dark.Get("action").OKLCH()
+		if full := th.Scale("accent").At(act.L).OKLCH(); act.C > full.C-0.005 {
+			t.Errorf("%s: dark action chroma %.3f isn't below the full accent's %.3f", id, act.C, full.C)
+		}
+	}
+	if h := harmonize(25, 150, 18, 40); h != 40 {
+		t.Errorf("red next to a green accent: %.1f, want 40 (turned 15, capped by the band)", h)
+	}
+	if h := harmonize(250, 222, 225, 265); h != 236 {
+		t.Errorf("info next to a cyan accent: %.1f, want 236 (half the 28 degrees)", h)
+	}
+	if h := harmonize(25, 33, 18, 40); h != 18 {
+		t.Errorf("danger next to a coral accent: %.1f, want 18 (turned away, capped by the band)", h)
 	}
 }

@@ -20,6 +20,15 @@
 # density      control height in points: 44, 48 or 52
 # depth        "shadow", "border" or "both" for cards and sheets
 # icons        stroke weight for icon sets that have weights
+# harmony      how the tertiary colour relates to the accent: tonal (+60
+#              degrees), analogous (+30), complementary (+180), split
+#              (+150) or triadic (+120)
+# buttons      how the main button is drawn (primary: solid, gradient or
+#              raised), the press feedback on iOS (press: darken, scale or
+#              fade; Android keeps its ripple) and the label's weight.
+#              Every language has the same variants: primary, tonal,
+#              outline, ghost and destructive, in three sizes
+# fields       text fields: filled, outlined or underlined
 
 - id: neutral
   name: Neutral
@@ -33,6 +42,9 @@
   density: 48
   depth: both
   icons: regular
+  harmony: tonal
+  buttons: {primary: solid, press: darken, weight: 600}
+  fields: filled
 
 - id: modern
   name: Modern
@@ -46,6 +58,9 @@
   density: 52
   depth: shadow
   icons: regular
+  harmony: split
+  buttons: {primary: gradient, press: scale, weight: 700}
+  fields: filled
 
 - id: friendly
   name: Friendly
@@ -59,6 +74,9 @@
   density: 52
   depth: shadow
   icons: bold
+  harmony: analogous
+  buttons: {primary: raised, press: scale, weight: 800}
+  fields: filled
 
 - id: editorial
   name: Editorial
@@ -72,6 +90,9 @@
   density: 48
   depth: border
   icons: light
+  harmony: analogous
+  buttons: {primary: solid, press: fade, weight: 600}
+  fields: underlined
 
 - id: technical
   name: Technical
@@ -85,3 +106,6 @@
   density: 44
   depth: border
   icons: regular
+  harmony: complementary
+  buttons: {primary: solid, press: darken, weight: 600}
+  fields: outlined

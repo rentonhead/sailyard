@@ -30,6 +30,21 @@ type Language struct {
 	Density    int     `yaml:"density"`
 	Depth      string  `yaml:"depth"`
 	Icons      string  `yaml:"icons"`
+	Harmony    string  `yaml:"harmony"`
+	Buttons    Buttons `yaml:"buttons"`
+	Fields     string  `yaml:"fields"`
+}
+
+// Buttons is how a language draws its buttons.
+type Buttons struct {
+	// Primary is "solid", "gradient" (two analogous hues) or "raised"
+	// (solid with a soft shadow in the accent colour).
+	Primary string `yaml:"primary"`
+	// Press is the feedback where the platform leaves it to the app:
+	// "darken", "scale" or "fade". Android and Material keep their ripple.
+	Press string `yaml:"press"`
+	// Weight is the label's font weight.
+	Weight int `yaml:"weight"`
 }
 
 type Neutral struct {
@@ -132,6 +147,19 @@ func (l Language) validate() error {
 		return fmt.Errorf("body_size must be between 14 and 18")
 	case l.Fonts.Heading == "" || l.Fonts.Body == "":
 		return fmt.Errorf("fonts need a heading and a body font")
+	}
+	if _, ok := harmonies[l.Harmony]; !ok {
+		return fmt.Errorf("harmony must be one of tonal, analogous, complementary, split or triadic")
+	}
+	switch {
+	case l.Buttons.Primary != "solid" && l.Buttons.Primary != "gradient" && l.Buttons.Primary != "raised":
+		return fmt.Errorf("buttons.primary must be solid, gradient or raised")
+	case l.Buttons.Press != "darken" && l.Buttons.Press != "scale" && l.Buttons.Press != "fade":
+		return fmt.Errorf("buttons.press must be darken, scale or fade")
+	case l.Buttons.Weight < 400 || l.Buttons.Weight > 900 || l.Buttons.Weight%100 != 0:
+		return fmt.Errorf("buttons.weight must be a multiple of 100 from 400 to 900")
+	case l.Fields != "filled" && l.Fields != "outlined" && l.Fields != "underlined":
+		return fmt.Errorf("fields must be filled, outlined or underlined")
 	}
 	switch l.Fonts.Fallback {
 	case "default", "rounded", "serif", "mono":

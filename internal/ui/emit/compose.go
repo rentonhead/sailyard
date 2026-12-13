@@ -84,7 +84,23 @@ data class AppColors(
 	for _, s := range t.Radius {
 		w("    val %s = %s.dp\n", s.Name, num(s.Value))
 	}
-	w("}\n\nobject AppSize {\n    /** Height of buttons and fields. */\n    val control = %s.dp\n}\n\n", num(t.Control))
+	w("}\n\nobject AppSize {\n    /** Height of fields and medium buttons. */\n    val control = %s.dp\n", num(t.Control))
+	w("    val controlSmall = %s.dp\n    val controlLarge = %s.dp\n}\n\n", num(t.ControlSmall), num(t.ControlLarge))
+	lang := t.Language
+	caps := func(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+	w(`enum class AppPrimaryButton { Solid, Gradient, Raised }
+
+enum class AppFieldLook { Filled, Outlined, Underlined }
+
+enum class AppDepth { Border, Shadow, Both }
+
+`)
+	w("/**\n * How the %s design language draws components. Change a value here to\n * restyle every component that reads it.\n */\nobject AppLook {\n", lang.Name)
+	w("    /** The main button: one colour, a gradient of two neighbouring hues, or one colour on a soft shadow of itself. */\n")
+	w("    val primaryButton = AppPrimaryButton.%s\n", caps(lang.Buttons.Primary))
+	w("    val buttonWeight = FontWeight(%d)\n", lang.Buttons.Weight)
+	w("    val field = AppFieldLook.%s\n", caps(lang.Fields))
+	w("    /** How cards stand off the page. */\n    val depth = AppDepth.%s\n}\n\n", caps(lang.Depth))
 	w("val AppShapes = Shapes(\n")
 	for i, n := range []string{"extraSmall", "small", "medium", "large", "extraLarge"} {
 		w("    %s = RoundedCornerShape(%s.dp),\n", n, num(t.Radius[i].Value))
@@ -140,124 +156,3 @@ fun AppTheme(
 		{"AppComponents.kt", components},
 	}
 }
-
-const composeComponents = `
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-
-enum class AppButtonVariant { Primary, Secondary, Ghost, Destructive }
-
-/** The app's button, in this design language's shape and colours. */
-@Composable
-fun AppButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    variant: AppButtonVariant = AppButtonVariant.Primary,
-    enabled: Boolean = true,
-    fullWidth: Boolean = false,
-) {
-    val colors = AppTheme.colors
-    val size = modifier
-        .heightIn(min = AppSize.control)
-        .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-    val label: @Composable RowScope.() -> Unit = {
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-    when (variant) {
-        AppButtonVariant.Primary -> Button(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = AppButtonShape,
-            colors = ButtonDefaults.buttonColors(containerColor = colors.action, contentColor = colors.onAction),
-            content = label,
-        )
-        AppButtonVariant.Secondary -> OutlinedButton(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = AppButtonShape,
-            border = BorderStroke(1.dp, colors.borderStrong),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.text),
-            content = label,
-        )
-        AppButtonVariant.Ghost -> TextButton(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = AppButtonShape,
-            colors = ButtonDefaults.textButtonColors(contentColor = colors.link),
-            content = label,
-        )
-        AppButtonVariant.Destructive -> Button(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = AppButtonShape,
-            colors = ButtonDefaults.buttonColors(containerColor = colors.danger, contentColor = colors.onDanger),
-            content = label,
-        )
-    }
-}
-
-/** One tab of AppTabBar. */
-data class AppTab(
-    val key: String,
-    val label: String,
-    val icon: @Composable () -> Unit,
-    /** A number or short text on the icon; null for none. */
-    val badge: String? = null,
-)
-
-/** A bottom tab bar: Material's NavigationBar in the theme's colours. */
-@Composable
-fun AppTabBar(
-    tabs: List<AppTab>,
-    selected: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = AppTheme.colors
-    NavigationBar(modifier = modifier, containerColor = colors.surface) {
-        tabs.forEach { tab ->
-            NavigationBarItem(
-                selected = tab.key == selected,
-                onClick = { onSelect(tab.key) },
-                icon = {
-                    if (tab.badge != null) {
-                        BadgedBox(badge = { Badge { Text(tab.badge) } }) { tab.icon() }
-                    } else {
-                        tab.icon()
-                    }
-                },
-                label = { Text(tab.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colors.onActionSubtle,
-                    selectedTextColor = colors.text,
-                    indicatorColor = colors.actionSubtle,
-                    unselectedIconColor = colors.textMuted,
-                    unselectedTextColor = colors.textMuted,
-                ),
-            )
-        }
-    }
-}
-`

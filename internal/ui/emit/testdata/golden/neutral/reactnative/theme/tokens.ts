@@ -10,69 +10,73 @@ export const light = {
   text: '#17181a',
   textMuted: '#585b5f',
   textInverse: '#f6f7f7',
-  border: '#dbdcdf',
+  border: '#dbdcde',
   borderStrong: '#8c8f94',
   action: '#2f6fe4',
-  actionPressed: '#1854c0',
+  actionPressed: '#2655b9',
   onAction: '#ffffff',
-  actionSubtle: '#e5eeff',
-  onActionSubtle: '#063c99',
+  actionGradient: '#725ddf',
+  actionSubtle: '#e3efff',
+  onActionSubtle: '#1d3d8f',
   link: '#2f6fe4',
-  focus: '#4e8dff',
-  danger: '#ca3134',
+  focus: '#4a8dff',
+  danger: '#ca2f47',
   onDanger: '#ffffff',
-  dangerSubtle: '#ffe8e5',
-  onDangerSubtle: '#830011',
-  success: '#006e30',
+  dangerSubtle: '#ffe7e9',
+  onDangerSubtle: '#7e1223',
+  success: '#006c4f',
   onSuccess: '#ffffff',
-  successSubtle: '#def5e2',
-  onSuccessSubtle: '#005322',
-  warning: '#a46100',
+  successSubtle: '#dcf5e9',
+  onSuccessSubtle: '#00513c',
+  warning: '#b45300',
   onWarning: '#ffffff',
-  warningSubtle: '#ffead6',
-  onWarningSubtle: '#623800',
-  info: '#2b76bb',
+  warningSubtle: '#feead9',
+  onWarningSubtle: '#712b00',
+  info: '#00628e',
   onInfo: '#ffffff',
-  infoSubtle: '#e1f0ff',
-  onInfoSubtle: '#00457b',
+  infoSubtle: '#ddf2fd',
+  onInfoSubtle: '#00496e',
   scrim: 'rgba(0, 0, 0, 0.4)',
+  actionShadow: 'rgba(47, 111, 228, 0.35)',
 };
 
 export type Colors = { [K in keyof typeof light]: string };
 
 export const dark: Colors = {
-  background: '#121416',
-  surface: '#1e1f22',
-  surfaceMuted: '#292b2e',
+  background: '#131415',
+  surface: '#1e1f21',
+  surfaceMuted: '#2a2b2e',
   text: '#f6f7f7',
   textMuted: '#c3c6c9',
   textInverse: '#17181a',
-  border: '#3b3d41',
+  border: '#3b3d40',
   borderStrong: '#707378',
-  action: '#7cacff',
-  actionPressed: '#a6c7ff',
-  onAction: '#001341',
-  actionSubtle: '#00256b',
-  onActionSubtle: '#caddff',
-  link: '#a6c7ff',
-  focus: '#7cacff',
-  danger: '#ff7e77',
-  onDanger: '#360003',
-  dangerSubtle: '#5a0008',
-  onDangerSubtle: '#ffcfca',
-  success: '#6cc180',
-  onSuccess: '#001f09',
-  successSubtle: '#003715',
-  onSuccessSubtle: '#c0e9c7',
-  warning: '#e59743',
-  onWarning: '#271300',
-  warningSubtle: '#432400',
-  onWarningSubtle: '#fcd4ae',
-  info: '#6fb0f2',
-  onInfo: '#001932',
-  infoSubtle: '#002e54',
-  onInfoSubtle: '#c3e0ff',
+  action: '#7facf3',
+  actionPressed: '#a8c8f7',
+  onAction: '#0a1538',
+  actionGradient: '#a3a1f1',
+  actionSubtle: '#15285c',
+  onActionSubtle: '#cbdefa',
+  link: '#a8c8f7',
+  focus: '#7facf3',
+  danger: '#ff7c89',
+  onDanger: '#360007',
+  dangerSubtle: '#580413',
+  onDangerSubtle: '#ffced1',
+  success: '#51c398',
+  onSuccess: '#001e16',
+  successSubtle: '#003628',
+  onSuccessSubtle: '#bae9d4',
+  warning: '#e99453',
+  onWarning: '#300a00',
+  warningSubtle: '#4f1900',
+  onWarningSubtle: '#fad4b5',
+  info: '#bbe3fa',
+  onInfo: '#001a2e',
+  infoSubtle: '#00304c',
+  onInfoSubtle: '#bbe3fa',
   scrim: 'rgba(0, 0, 0, 0.6)',
+  actionShadow: 'rgba(0, 0, 0, 0.5)',
 };
 
 /** Spacing on a 4-point grid: space[4] is 16. */
@@ -100,8 +104,10 @@ export const radius = {
 } as const;
 
 export const size = {
-  /** Height of buttons and fields. */
+  /** Height of fields and medium buttons. */
   control: 48,
+  controlSmall: 36,
+  controlLarge: 56,
   /** The smallest tap area each platform recommends. */
   minTapTarget: Platform.select({ ios: 44, default: 48 }),
 } as const;
@@ -188,3 +194,26 @@ export const motion = {
   normal: 220,
   slow: 360,
 } as const;
+
+export type Look = {
+  /** The main button: one colour, a gradient of two neighbouring hues, or one colour on a soft shadow of itself. */
+  primaryButton: 'solid' | 'gradient' | 'raised';
+  /** What a button does while held on iOS. Android keeps its ripple. With Reduce Motion on, 'scale' darkens instead. */
+  press: 'darken' | 'scale' | 'fade';
+  buttonWeight: TextStyle['fontWeight'];
+  field: 'filled' | 'outlined' | 'underlined';
+  /** How cards stand off the page. */
+  depth: 'border' | 'shadow' | 'both';
+};
+
+/**
+ * How the Neutral design language draws components. Change a value here to
+ * restyle every component that reads it.
+ */
+export const look: Look = {
+  primaryButton: 'solid',
+  press: 'darken',
+  buttonWeight: '600',
+  field: 'filled',
+  depth: 'both',
+};

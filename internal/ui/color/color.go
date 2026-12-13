@@ -152,3 +152,13 @@ func Contrast(a, b RGB) float64 {
 	}
 	return (la + 0.05) / (lb + 0.05)
 }
+
+// Distance is how different two colours look: the straight-line distance
+// between them in OKLab. 0.02 is about the smallest difference people
+// notice side by side; black and white are 1 apart.
+func Distance(a, b RGB) float64 {
+	x, y := a.OKLCH(), b.OKLCH()
+	ax, ay := x.C*math.Cos(x.H*math.Pi/180), x.C*math.Sin(x.H*math.Pi/180)
+	bx, by := y.C*math.Cos(y.H*math.Pi/180), y.C*math.Sin(y.H*math.Pi/180)
+	return math.Sqrt((x.L-y.L)*(x.L-y.L) + (ax-bx)*(ax-bx) + (ay-by)*(ay-by))
+}

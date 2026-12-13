@@ -345,13 +345,13 @@ func nextSteps(framework string, t theme.Theme) []string {
 	}
 	switch framework {
 	case detect.ReactNative:
-		return []string{"Use it: const { colors, space, text } = useTheme(); <Button title=\"Save\" />; <TabBar tabs={…} />.", common}
+		return []string{"Use it: const { colors, space, text } = useTheme(); <Button title=\"Save\" />; <Button title=\"Later\" variant=\"ghost\" />; <TextField label=\"Email\" />; <TabBar tabs={…} />.", common}
 	case detect.Flutter:
-		return []string{"Use it: MaterialApp(theme: AppTheme.light, darkTheme: AppTheme.dark, …); AppColors.of(context); Icon(AppIcons.settings).", common}
+		return []string{"Use it: MaterialApp(theme: AppTheme.light, darkTheme: AppTheme.dark, …); AppButton(label: 'Save', onPressed: …); AppTextField(label: 'Email'); AppColors.of(context); Icon(AppIcons.settings).", common}
 	case detect.SwiftUI:
-		return []string{"Use it: Button(\"Save\") {}.buttonStyle(.appPrimary); AppColor.text; Image(icon: .settings); .appChrome() on the root view.", common}
+		return []string{"Use it: Button(\"Save\") {}.buttonStyle(.appPrimary); .buttonStyle(.appTonal); AppTextField(\"Email\", text: $email); AppColor.text; Image(icon: .settings); .appChrome() on the root view.", common}
 	case detect.Compose:
-		return []string{"Use it: wrap the app in AppTheme { … }; AppButton(\"Save\", onClick = {}); AppTabBar(…); AppTheme.colors.text.", common}
+		return []string{"Use it: wrap the app in AppTheme { … }; AppButton(\"Save\", onClick = {}); AppTextField(email, { email = it }, label = \"Email\"); AppTabBar(…); AppTheme.colors.text.", common}
 	}
 	return nil
 }

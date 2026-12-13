@@ -141,24 +141,49 @@ enum AppText: CaseIterable {
 		button = "999 // pill-shaped"
 	}
 	w("    static let button: CGFloat = %s\n}\n\n", button)
-	w("enum AppSize {\n    /// Height of buttons and fields.\n    static let control: CGFloat = %s\n", num(t.Control))
+	w("enum AppSize {\n    /// Height of fields and medium buttons.\n    static let control: CGFloat = %s\n", num(t.Control))
+	w("    static let controlSmall: CGFloat = %s\n    static let controlLarge: CGFloat = %s\n", num(t.ControlSmall), num(t.ControlLarge))
 	w("    /// The smallest tap area Apple recommends.\n    static let minTapTarget: CGFloat = 44\n}\n\n")
 
-	w("// MARK: - Cards\n\n")
-	w("extension View {\n    /// A card: the raised surface with this design language's corners and depth.\n")
-	w("    func appCard(padding: CGFloat = AppSpace.s4) -> some View {\n")
-	w("        self\n            .padding(padding)\n            .background(AppColor.surface, in: RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))\n")
-	if t.Language.Depth != "shadow" {
-		w("            .overlay(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous).strokeBorder(AppColor.border, lineWidth: 1))\n")
-	}
-	if t.Language.Depth != "border" {
-		w("            .shadow(color: .black.opacity(0.08), radius: %s, y: %s)\n", map[string]string{"shadow": "12", "both": "4"}[t.Language.Depth], map[string]string{"shadow": "4", "both": "1"}[t.Language.Depth])
-	}
-	w("    }\n}\n")
+	lang := t.Language
+	w("// MARK: - Look\n\n")
+	w("/// How the %s design language draws components. Change a value here\n/// to restyle every component that reads it.\n", lang.Name)
+	w(`enum AppLook {
+    enum PrimaryButton { case solid, gradient, raised }
+    enum Press { case darken, scale, fade }
+    enum Field { case filled, outlined, underlined }
+    enum Depth { case border, shadow, both }
+
+`)
+	w("    /// The main button: one colour, a gradient of two neighbouring hues,\n    /// or one colour on a soft shadow of itself.\n")
+	w("    static let primaryButton: PrimaryButton = .%s\n", lang.Buttons.Primary)
+	w("    /// What a button does while it's held down. With Reduce Motion on,\n    /// .scale darkens instead.\n")
+	w("    static let press: Press = .%s\n", lang.Buttons.Press)
+	w("    static let buttonWeight: Font.Weight = %s\n", swiftWeight(lang.Buttons.Weight))
+	w("    static let field: Field = .%s\n", lang.Fields)
+	w("    /// How cards stand off the page.\n    static let depth: Depth = .%s\n}\n\n", lang.Depth)
+
+	w(`// MARK: - Cards
+
+extension View {
+    /// A card: the raised surface with this design language's corners and depth.
+    func appCard(padding: CGFloat = AppSpace.s4) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous)
+        let border = AppLook.depth != .shadow
+        let shadow = AppLook.depth != .border
+        return self
+            .padding(padding)
+            .background(AppColor.surface, in: shape)
+            .overlay { if border { shape.strokeBorder(AppColor.border, lineWidth: 1) } }
+            .shadow(color: .black.opacity(shadow ? 0.08 : 0), radius: AppLook.depth == .both ? 4 : 12, y: AppLook.depth == .both ? 1 : 4)
+    }
+}
+`)
 
 	return []File{
 		{"Theme/AppTheme.swift", b.String()},
 		{"Theme/AppButtonStyle.swift", swiftButtons(t)},
+		{"Theme/AppComponents.swift", header(t, "//") + swiftComponents},
 		{"Theme/AppIcon.swift", swiftIcons(t)},
 	}
 }
@@ -167,63 +192,117 @@ func swiftButtons(t theme.Theme) string {
 	return header(t, "//") + `
 import SwiftUI
 
-/// The app's buttons. Use them through the shortcuts at the bottom:
+/// The app's buttons: five variants in three sizes. The design language
+/// decides the corners, how the primary button is drawn and how a button
+/// reacts to a press (see AppLook).
 ///
 ///     Button("Continue") { … }.buttonStyle(.appPrimary)
+///     Button("Not now") { … }.buttonStyle(.appGhost)
 ///     Button("Delete account", role: .destructive) { … }.buttonStyle(.appDestructive)
+///     Button("Add", systemImage: AppIcon.add.rawValue) { … }
+///         .buttonStyle(AppButtonStyle(.tonal, size: .small))
 struct AppButtonStyle: ButtonStyle {
-    enum Kind { case primary, secondary, ghost, destructive }
+    enum Variant {
+        /// The one main action on a screen.
+        case primary
+        /// A light fill of the accent: a second action that still stands out.
+        case tonal
+        /// A border and no fill: a second action that stays quiet.
+        case outline
+        /// Text only: the least important actions, such as "Not now".
+        case ghost
+        /// Deletes or ends something.
+        case destructive
+    }
 
-    var kind: Kind = .primary
+    enum Size { case small, medium, large }
+
+    var variant: Variant
+    var size: Size
     /// Stretch to the width of the container, as main actions at the
     /// bottom of a screen usually do.
-    var fullWidth = false
+    var fullWidth: Bool
+
+    init(_ variant: Variant = .primary, size: Size = .medium, fullWidth: Bool = false) {
+        self.variant = variant
+        self.size = size
+        self.fullWidth = fullWidth
+    }
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous)
+        let press = AppLook.press == .scale && reduceMotion ? .darken : AppLook.press
+        let raised = variant == .primary && AppLook.primaryButton == .raised
         configuration.label
-            .font(AppFont.headline)
+            .font(size == .small ? AppFont.subhead : AppFont.body)
+            .fontWeight(AppLook.buttonWeight)
             .lineLimit(1)
-            .padding(.horizontal, AppSpace.s5)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: AppSize.control)
+            .padding(.horizontal, size == .small ? AppSpace.s3 : size == .medium ? AppSpace.s5 : AppSpace.s6)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
             .foregroundStyle(foreground)
-            .background(background(pressed: configuration.isPressed), in: shape)
+            .background { background(pressed: pressed && press == .darken).clipShape(shape) }
             .overlay {
-                if kind == .secondary {
+                if variant == .outline {
                     shape.strokeBorder(AppColor.borderStrong, lineWidth: 1)
                 }
             }
-            .contentShape(shape)
-            .opacity(isEnabled ? 1 : 0.4)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .shadow(color: raised ? AppColor.actionShadow : .clear, radius: pressed ? 4 : 12, y: pressed ? 2 : 6)
+            .scaleEffect(press == .scale && pressed ? 0.96 : 1)
+            .opacity(!isEnabled ? 0.4 : press == .fade && pressed ? 0.7 : 1)
+            // Small buttons keep a tap area of at least 44 points.
+            .padding(.vertical, max(0, (AppSize.minTapTarget - height) / 2))
+            .contentShape(Rectangle())
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: pressed)
+    }
+
+    private var height: CGFloat {
+        switch size {
+        case .small: AppSize.controlSmall
+        case .medium: AppSize.control
+        case .large: AppSize.controlLarge
+        }
     }
 
     private var foreground: Color {
-        switch kind {
+        switch variant {
         case .primary: AppColor.onAction
-        case .secondary: AppColor.text
+        case .tonal: AppColor.onActionSubtle
+        case .outline: AppColor.text
         case .ghost: AppColor.link
         case .destructive: AppColor.onDanger
         }
     }
 
-    private func background(pressed: Bool) -> Color {
-        switch kind {
-        case .primary: pressed ? AppColor.actionPressed : AppColor.action
-        case .secondary: pressed ? AppColor.surfaceMuted : AppColor.surface
-        case .ghost: pressed ? AppColor.actionSubtle : .clear
-        case .destructive: pressed ? AppColor.danger.opacity(0.85) : AppColor.danger
+    @ViewBuilder
+    private func background(pressed: Bool) -> some View {
+        switch variant {
+        case .primary where AppLook.primaryButton == .gradient:
+            LinearGradient(colors: [AppColor.action, AppColor.actionGradient], startPoint: .leading, endPoint: .trailing)
+                .overlay(Color.black.opacity(pressed ? 0.12 : 0))
+        case .primary:
+            pressed ? AppColor.actionPressed : AppColor.action
+        case .tonal:
+            AppColor.actionSubtle.overlay(AppColor.onActionSubtle.opacity(pressed ? 0.1 : 0))
+        case .outline:
+            pressed ? AppColor.surfaceMuted : AppColor.surface
+        case .ghost:
+            pressed ? AppColor.actionSubtle : Color.clear
+        case .destructive:
+            AppColor.danger.overlay(Color.black.opacity(pressed ? 0.12 : 0))
         }
     }
 }
 
 extension ButtonStyle where Self == AppButtonStyle {
-    static var appPrimary: AppButtonStyle { AppButtonStyle(kind: .primary) }
-    static var appSecondary: AppButtonStyle { AppButtonStyle(kind: .secondary) }
-    static var appGhost: AppButtonStyle { AppButtonStyle(kind: .ghost) }
-    static var appDestructive: AppButtonStyle { AppButtonStyle(kind: .destructive) }
+    static var appPrimary: AppButtonStyle { AppButtonStyle(.primary) }
+    static var appTonal: AppButtonStyle { AppButtonStyle(.tonal) }
+    static var appOutline: AppButtonStyle { AppButtonStyle(.outline) }
+    static var appGhost: AppButtonStyle { AppButtonStyle(.ghost) }
+    static var appDestructive: AppButtonStyle { AppButtonStyle(.destructive) }
 }
 
 /// Use the theme's colours for the system tab bar, navigation bar and

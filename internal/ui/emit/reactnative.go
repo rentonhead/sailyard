@@ -53,7 +53,8 @@ func ReactNative(t theme.Theme) []File {
 		button = "999" // pill
 	}
 	w("  button: %s,\n  full: 999,\n} as const;\n\n", button)
-	w("export const size = {\n  /** Height of buttons and fields. */\n  control: %s,\n", num(t.Control))
+	w("export const size = {\n  /** Height of fields and medium buttons. */\n  control: %s,\n", num(t.Control))
+	w("  controlSmall: %s,\n  controlLarge: %s,\n", num(t.ControlSmall), num(t.ControlLarge))
 	w("  /** The smallest tap area each platform recommends. */\n  minTapTarget: Platform.select({ ios: 44, default: 48 }),\n} as const;\n\n")
 	w("/**\n * The type scale. Text scales with the system font size setting.\n")
 	w(" * The design language's fonts are %s; until they are loaded,\n", fontsList(t))
@@ -66,15 +67,32 @@ func ReactNative(t theme.Theme) []File {
 		w("  },\n")
 	}
 	w("} satisfies Record<string, TextStyle>;\n\n")
-	w("export const motion = {\n  fast: %d,\n  normal: %d,\n  slow: %d,\n} as const;\n", t.Motion.Fast, t.Motion.Normal, t.Motion.Slow)
+	w("export const motion = {\n  fast: %d,\n  normal: %d,\n  slow: %d,\n} as const;\n\n", t.Motion.Fast, t.Motion.Normal, t.Motion.Slow)
+	lang := t.Language
+	w(`export type Look = {
+  /** The main button: one colour, a gradient of two neighbouring hues, or one colour on a soft shadow of itself. */
+  primaryButton: 'solid' | 'gradient' | 'raised';
+  /** What a button does while held on iOS. Android keeps its ripple. With Reduce Motion on, 'scale' darkens instead. */
+  press: 'darken' | 'scale' | 'fade';
+  buttonWeight: TextStyle['fontWeight'];
+  field: 'filled' | 'outlined' | 'underlined';
+  /** How cards stand off the page. */
+  depth: 'border' | 'shadow' | 'both';
+};
+
+`)
+	w("/**\n * How the %s design language draws components. Change a value here to\n * restyle every component that reads it.\n */\n", lang.Name)
+	w("export const look: Look = {\n  primaryButton: '%s',\n  press: '%s',\n  buttonWeight: '%d',\n  field: '%s',\n  depth: '%s',\n};\n",
+		lang.Buttons.Primary, lang.Buttons.Press, lang.Buttons.Weight, lang.Fields, lang.Depth)
 	tokens := b.String()
 
 	index := header(t, "//") + `
-import { useColorScheme } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { AccessibilityInfo, useColorScheme } from 'react-native';
 
-import { dark, light, motion, radius, size, space, text, type Colors } from './tokens';
+import { dark, light, look, motion, radius, size, space, text, type Colors, type Look } from './tokens';
 
-export { dark, light, motion, radius, size, space, text, type Colors };
+export { dark, light, look, motion, radius, size, space, text, type Colors, type Look };
 
 export type Theme = {
   dark: boolean;
@@ -84,10 +102,11 @@ export type Theme = {
   size: typeof size;
   text: typeof text;
   motion: typeof motion;
+  look: Look;
 };
 
-const lightTheme: Theme = { dark: false, colors: light, space, radius, size, text, motion };
-const darkTheme: Theme = { dark: true, colors: dark, space, radius, size, text, motion };
+const lightTheme: Theme = { dark: false, colors: light, space, radius, size, text, motion, look };
+const darkTheme: Theme = { dark: true, colors: dark, space, radius, size, text, motion, look };
 
 /**
  * The theme for the current appearance. Use it for every colour, size and
@@ -98,105 +117,41 @@ const darkTheme: Theme = { dark: true, colors: dark, space, radius, size, text, 
 export function useTheme(): Theme {
   return useColorScheme() === 'dark' ? darkTheme : lightTheme;
 }
+
+// One subscription for the whole app, shared by every component.
+let reduceMotion = false;
+const listeners = new Set<() => void>();
+const setReduceMotion = (on: boolean) => {
+  reduceMotion = on;
+  listeners.forEach((listener) => listener());
+};
+AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion, () => {});
+AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+
+/** Whether the system's Reduce Motion setting is on. */
+export function useReduceMotion(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    () => reduceMotion,
+  );
+}
 `
 	return []File{
 		{"theme/tokens.ts", tokens},
 		{"theme/index.ts", index},
 		{"components/Button.tsx", header(t, "//") + rnButton},
 		{"components/TabBar.tsx", header(t, "//") + rnTabBar},
+		{"components/TextField.tsx", header(t, "//") + rnTextField},
+		{"components/ListRow.tsx", header(t, "//") + rnListRow},
+		{"components/Card.tsx", header(t, "//") + rnCard},
+		{"components/Tag.tsx", header(t, "//") + rnTag},
 	}
 }
-
-const rnButton = `
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-
-import { useTheme } from '../theme';
-
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
-
-export type ButtonProps = {
-  title: string;
-  onPress?: () => void;
-  variant?: ButtonVariant;
-  disabled?: boolean;
-  /** Shows a spinner and ignores presses. */
-  loading?: boolean;
-  /** Stretch to the width of the container. */
-  fullWidth?: boolean;
-  /** An icon before the title, sized and coloured by the caller. */
-  icon?: ReactNode;
-  accessibilityHint?: string;
-  testID?: string;
-};
-
-export function Button({
-  title,
-  onPress,
-  variant = 'primary',
-  disabled = false,
-  loading = false,
-  fullWidth = false,
-  icon,
-  accessibilityHint,
-  testID,
-}: ButtonProps) {
-  const { colors, radius, size, space, text } = useTheme();
-  const inactive = disabled || loading;
-
-  const look = {
-    primary: { bg: colors.action, pressed: colors.actionPressed, fg: colors.onAction, border: undefined },
-    secondary: { bg: colors.surface, pressed: colors.surfaceMuted, fg: colors.text, border: colors.borderStrong },
-    ghost: { bg: 'transparent', pressed: colors.actionSubtle, fg: colors.link, border: undefined },
-    destructive: { bg: colors.danger, pressed: colors.danger, fg: colors.onDanger, border: undefined },
-  }[variant];
-
-  // Grow the tap area to the platform minimum without changing the look.
-  const slop = Math.max(0, (size.minTapTarget - size.control) / 2);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: loading }}
-      accessibilityHint={accessibilityHint}
-      disabled={inactive}
-      onPress={onPress}
-      hitSlop={slop}
-      testID={testID}
-      android_ripple={variant === 'ghost' ? { color: colors.actionSubtle } : { color: 'rgba(255, 255, 255, 0.2)' }}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          minHeight: size.control,
-          paddingHorizontal: space[5],
-          borderRadius: radius.button,
-          backgroundColor: pressed && Platform.OS === 'ios' ? look.pressed : look.bg,
-          borderColor: look.border,
-          borderWidth: look.border ? StyleSheet.hairlineWidth * 2 : 0,
-          alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          opacity: disabled ? 0.4 : pressed && variant === 'destructive' && Platform.OS === 'ios' ? 0.85 : 1,
-        },
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={look.fg} />
-      ) : (
-        <View style={styles.row}>
-          {icon}
-          <Text numberOfLines={1} style={[text.headline, { color: look.fg }]}>
-            {title}
-          </Text>
-        </View>
-      )}
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
-`
 
 const rnTabBar = `
 import type { ReactNode } from 'react';

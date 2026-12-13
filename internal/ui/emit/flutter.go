@@ -86,7 +86,23 @@ func Flutter(t theme.Theme) []File {
 		button = "999" // pill
 	}
 	w("  static const double button = %s;\n}\n\n", button)
-	w("abstract final class AppSize {\n  /// Height of buttons and fields.\n  static const double control = %s;\n}\n\n", num(t.Control))
+	w("abstract final class AppSize {\n  /// Height of fields and medium buttons.\n  static const double control = %s;\n", num(t.Control))
+	w("  static const double controlSmall = %s;\n  static const double controlLarge = %s;\n}\n\n", num(t.ControlSmall), num(t.ControlLarge))
+	lang := t.Language
+	w(`enum AppPrimaryButton { solid, gradient, raised }
+
+enum AppFieldLook { filled, outlined, underlined }
+
+enum AppDepth { border, shadow, both }
+
+`)
+	w("/// How the %s design language draws components. Change a value here to\n/// restyle every component that reads it.\n", lang.Name)
+	w("abstract final class AppLook {\n")
+	w("  /// The main button: one colour, a gradient of two neighbouring hues, or\n  /// one colour on a soft shadow of itself.\n")
+	w("  static const primaryButton = AppPrimaryButton.%s;\n", lang.Buttons.Primary)
+	w("  static const buttonWeight = FontWeight.w%d;\n", lang.Buttons.Weight)
+	w("  static const field = AppFieldLook.%s;\n", lang.Fields)
+	w("  /// How cards stand off the page.\n  static const depth = AppDepth.%s;\n}\n\n", lang.Depth)
 
 	w("abstract final class AppTheme {\n")
 	w("  /// Turn this on once %s are added to the app (font files listed\n", fontsList(t))
@@ -122,26 +138,37 @@ func Flutter(t theme.Theme) []File {
 	if t.ButtonRadius < 0 {
 		buttonShape = "const StadiumBorder()"
 	}
-	cardSide := "BorderSide.none"
-	if t.Language.Depth != "shadow" {
-		cardSide = "BorderSide(color: colors.border)"
-	}
-	cardElevation := map[string]string{"shadow": "2", "both": "0.5", "border": "0"}[t.Language.Depth]
-	w(`  static ThemeData _build(ColorScheme scheme, AppColors colors) {
+	w(`  /// The line or border of text fields.
+  static InputBorder _fieldBorder(Color color, double width) {
+    final side = BorderSide(color: color, width: width);
+    return switch (AppLook.field) {
+      AppFieldLook.outlined => OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm), borderSide: side),
+      AppFieldLook.filled => UnderlineInputBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
+          borderSide: side,
+        ),
+      AppFieldLook.underlined => UnderlineInputBorder(borderRadius: BorderRadius.zero, borderSide: side),
+    };
+  }
+
+  static ThemeData _build(ColorScheme scheme, AppColors colors) {
     final text = _textTheme;
     final buttonShape = %s;
     const buttonSize = Size(64, AppSize.control);
+    final buttonText = text.bodyLarge?.copyWith(fontWeight: AppLook.buttonWeight);
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.background,
       textTheme: text,
       extensions: [colors],
+      // iOS has no ripple: a pressed control just darkens.
+      splashFactory: defaultTargetPlatform == TargetPlatform.iOS ? NoSplash.splashFactory : null,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           backgroundColor: colors.action,
           foregroundColor: colors.onAction,
         ),
@@ -150,7 +177,7 @@ func Flutter(t theme.Theme) []File {
         style: OutlinedButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           foregroundColor: colors.text,
           side: BorderSide(color: colors.borderStrong),
         ),
@@ -159,17 +186,46 @@ func Flutter(t theme.Theme) []File {
         style: TextButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           foregroundColor: colors.link,
         ),
       ),
       cardTheme: CardThemeData(
         color: colors.surface,
-        elevation: %s,
+        surfaceTintColor: Colors.transparent,
+        elevation: switch (AppLook.depth) {
+          AppDepth.shadow => 2,
+          AppDepth.both => 0.5,
+          AppDepth.border => 0,
+        },
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: %s,
+          side: AppLook.depth == AppDepth.shadow ? BorderSide.none : BorderSide(color: colors.border),
         ),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: AppLook.field != AppFieldLook.underlined,
+        fillColor: AppLook.field == AppFieldLook.filled ? colors.surfaceMuted : colors.surface,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppLook.field == AppFieldLook.underlined ? 0 : AppSpace.s3,
+          vertical: AppSpace.s3,
+        ),
+        hintStyle: text.bodyLarge?.copyWith(color: colors.textMuted),
+        helperStyle: text.bodySmall?.copyWith(color: colors.textMuted),
+        errorStyle: text.bodySmall?.copyWith(color: colors.onDangerSubtle),
+        enabledBorder: _fieldBorder(colors.borderStrong, 1),
+        focusedBorder: _fieldBorder(colors.focus, 2),
+        errorBorder: _fieldBorder(colors.danger, 2),
+        focusedErrorBorder: _fieldBorder(colors.danger, 2),
+        disabledBorder: _fieldBorder(colors.border, 1),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.onActionSubtle,
+        textColor: colors.text,
+        titleTextStyle: text.bodyLarge?.copyWith(color: colors.text),
+        subtitleTextStyle: text.bodyMedium?.copyWith(color: colors.textMuted),
+        leadingAndTrailingTextStyle: text.bodyLarge?.copyWith(color: colors.textMuted),
+        minTileHeight: 48,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,
@@ -189,80 +245,14 @@ func Flutter(t theme.Theme) []File {
     );
   }
 }
-`, buttonShape, cardElevation, cardSide)
+`, buttonShape)
 
-	buttons := header(t, "//") + `
-import 'package:flutter/material.dart';
-
-import 'app_theme.dart';
-
-enum AppButtonVariant { primary, secondary, ghost, destructive }
-
-/// The app's button. The Material buttons are already themed, so
-/// FilledButton, OutlinedButton and TextButton look right on their own;
-/// this adds the destructive style, a loading state and full width.
-class AppButton extends StatelessWidget {
-  const AppButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.variant = AppButtonVariant.primary,
-    this.loading = false,
-    this.fullWidth = false,
-    this.icon,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final AppButtonVariant variant;
-  final bool loading;
-  final bool fullWidth;
-  final Widget? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final pressed = loading ? null : onPressed;
-    final child = loading
-        ? SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: _foreground(colors)),
-          )
-        : Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
-
-    final Widget button = switch (variant) {
-      AppButtonVariant.primary => icon == null
-          ? FilledButton(onPressed: pressed, child: child)
-          : FilledButton.icon(onPressed: pressed, icon: icon!, label: child),
-      AppButtonVariant.secondary => icon == null
-          ? OutlinedButton(onPressed: pressed, child: child)
-          : OutlinedButton.icon(onPressed: pressed, icon: icon!, label: child),
-      AppButtonVariant.ghost => icon == null
-          ? TextButton(onPressed: pressed, child: child)
-          : TextButton.icon(onPressed: pressed, icon: icon!, label: child),
-      AppButtonVariant.destructive => FilledButton(
-          onPressed: pressed,
-          style: FilledButton.styleFrom(
-            backgroundColor: colors.danger,
-            foregroundColor: colors.onDanger,
-          ),
-          child: child,
-        ),
-    };
-    return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
-  }
-
-  Color _foreground(AppColors colors) => switch (variant) {
-        AppButtonVariant.primary => colors.onAction,
-        AppButtonVariant.secondary => colors.text,
-        AppButtonVariant.ghost => colors.link,
-        AppButtonVariant.destructive => colors.onDanger,
-      };
-}
-`
+	buttons := header(t, "//") + flutterButton
+	components := header(t, "//") + flutterComponents
 	return []File{
 		{"lib/theme/app_theme.dart", b.String()},
 		{"lib/theme/app_button.dart", buttons},
+		{"lib/theme/app_components.dart", components},
 		{"lib/theme/app_icons.dart", flutterIcons(t)},
 	}
 }

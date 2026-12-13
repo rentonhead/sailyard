@@ -19,6 +19,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.action,
     required this.actionPressed,
     required this.onAction,
+    required this.actionGradient,
     required this.actionSubtle,
     required this.onActionSubtle,
     required this.link,
@@ -40,6 +41,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.infoSubtle,
     required this.onInfoSubtle,
     required this.scrim,
+    required this.actionShadow,
   });
 
   final Color background;
@@ -53,6 +55,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color action;
   final Color actionPressed;
   final Color onAction;
+  final Color actionGradient;
   final Color actionSubtle;
   final Color onActionSubtle;
   final Color link;
@@ -74,6 +77,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color infoSubtle;
   final Color onInfoSubtle;
   final Color scrim;
+  final Color actionShadow;
 
   static const light = AppColors(
     background: Color(0xFFFFFFFF),
@@ -82,67 +86,71 @@ class AppColors extends ThemeExtension<AppColors> {
     text: Color(0xFF17181A),
     textMuted: Color(0xFF585B5F),
     textInverse: Color(0xFFF6F7F7),
-    border: Color(0xFFDBDCDF),
+    border: Color(0xFFDBDCDE),
     borderStrong: Color(0xFF8C8F94),
     action: Color(0xFF2F6FE4),
-    actionPressed: Color(0xFF1854C0),
+    actionPressed: Color(0xFF2655B9),
     onAction: Color(0xFFFFFFFF),
-    actionSubtle: Color(0xFFE5EEFF),
-    onActionSubtle: Color(0xFF063C99),
+    actionGradient: Color(0xFF725DDF),
+    actionSubtle: Color(0xFFE3EFFF),
+    onActionSubtle: Color(0xFF1D3D8F),
     link: Color(0xFF2F6FE4),
-    focus: Color(0xFF4E8DFF),
-    danger: Color(0xFFCA3134),
+    focus: Color(0xFF4A8DFF),
+    danger: Color(0xFFCA2F47),
     onDanger: Color(0xFFFFFFFF),
-    dangerSubtle: Color(0xFFFFE8E5),
-    onDangerSubtle: Color(0xFF830011),
-    success: Color(0xFF006E30),
+    dangerSubtle: Color(0xFFFFE7E9),
+    onDangerSubtle: Color(0xFF7E1223),
+    success: Color(0xFF006C4F),
     onSuccess: Color(0xFFFFFFFF),
-    successSubtle: Color(0xFFDEF5E2),
-    onSuccessSubtle: Color(0xFF005322),
-    warning: Color(0xFFA46100),
+    successSubtle: Color(0xFFDCF5E9),
+    onSuccessSubtle: Color(0xFF00513C),
+    warning: Color(0xFFB45300),
     onWarning: Color(0xFFFFFFFF),
-    warningSubtle: Color(0xFFFFEAD6),
-    onWarningSubtle: Color(0xFF623800),
-    info: Color(0xFF2B76BB),
+    warningSubtle: Color(0xFFFEEAD9),
+    onWarningSubtle: Color(0xFF712B00),
+    info: Color(0xFF00628E),
     onInfo: Color(0xFFFFFFFF),
-    infoSubtle: Color(0xFFE1F0FF),
-    onInfoSubtle: Color(0xFF00457B),
+    infoSubtle: Color(0xFFDDF2FD),
+    onInfoSubtle: Color(0xFF00496E),
     scrim: Color(0x66000000),
+    actionShadow: Color(0x592F6FE4),
   );
 
   static const dark = AppColors(
-    background: Color(0xFF121416),
-    surface: Color(0xFF1E1F22),
-    surfaceMuted: Color(0xFF292B2E),
+    background: Color(0xFF131415),
+    surface: Color(0xFF1E1F21),
+    surfaceMuted: Color(0xFF2A2B2E),
     text: Color(0xFFF6F7F7),
     textMuted: Color(0xFFC3C6C9),
     textInverse: Color(0xFF17181A),
-    border: Color(0xFF3B3D41),
+    border: Color(0xFF3B3D40),
     borderStrong: Color(0xFF707378),
-    action: Color(0xFF7CACFF),
-    actionPressed: Color(0xFFA6C7FF),
-    onAction: Color(0xFF001341),
-    actionSubtle: Color(0xFF00256B),
-    onActionSubtle: Color(0xFFCADDFF),
-    link: Color(0xFFA6C7FF),
-    focus: Color(0xFF7CACFF),
-    danger: Color(0xFFFF7E77),
-    onDanger: Color(0xFF360003),
-    dangerSubtle: Color(0xFF5A0008),
-    onDangerSubtle: Color(0xFFFFCFCA),
-    success: Color(0xFF6CC180),
-    onSuccess: Color(0xFF001F09),
-    successSubtle: Color(0xFF003715),
-    onSuccessSubtle: Color(0xFFC0E9C7),
-    warning: Color(0xFFE59743),
-    onWarning: Color(0xFF271300),
-    warningSubtle: Color(0xFF432400),
-    onWarningSubtle: Color(0xFFFCD4AE),
-    info: Color(0xFF6FB0F2),
-    onInfo: Color(0xFF001932),
-    infoSubtle: Color(0xFF002E54),
-    onInfoSubtle: Color(0xFFC3E0FF),
+    action: Color(0xFF7FACF3),
+    actionPressed: Color(0xFFA8C8F7),
+    onAction: Color(0xFF0A1538),
+    actionGradient: Color(0xFFA3A1F1),
+    actionSubtle: Color(0xFF15285C),
+    onActionSubtle: Color(0xFFCBDEFA),
+    link: Color(0xFFA8C8F7),
+    focus: Color(0xFF7FACF3),
+    danger: Color(0xFFFF7C89),
+    onDanger: Color(0xFF360007),
+    dangerSubtle: Color(0xFF580413),
+    onDangerSubtle: Color(0xFFFFCED1),
+    success: Color(0xFF51C398),
+    onSuccess: Color(0xFF001E16),
+    successSubtle: Color(0xFF003628),
+    onSuccessSubtle: Color(0xFFBAE9D4),
+    warning: Color(0xFFE99453),
+    onWarning: Color(0xFF300A00),
+    warningSubtle: Color(0xFF4F1900),
+    onWarningSubtle: Color(0xFFFAD4B5),
+    info: Color(0xFFBBE3FA),
+    onInfo: Color(0xFF001A2E),
+    infoSubtle: Color(0xFF00304C),
+    onInfoSubtle: Color(0xFFBBE3FA),
     scrim: Color(0x99000000),
+    actionShadow: Color(0x80000000),
   );
 
   static AppColors of(BuildContext context) => Theme.of(context).extension<AppColors>()!;
@@ -160,6 +168,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? action,
     Color? actionPressed,
     Color? onAction,
+    Color? actionGradient,
     Color? actionSubtle,
     Color? onActionSubtle,
     Color? link,
@@ -181,6 +190,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? infoSubtle,
     Color? onInfoSubtle,
     Color? scrim,
+    Color? actionShadow,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -194,6 +204,7 @@ class AppColors extends ThemeExtension<AppColors> {
       action: action ?? this.action,
       actionPressed: actionPressed ?? this.actionPressed,
       onAction: onAction ?? this.onAction,
+      actionGradient: actionGradient ?? this.actionGradient,
       actionSubtle: actionSubtle ?? this.actionSubtle,
       onActionSubtle: onActionSubtle ?? this.onActionSubtle,
       link: link ?? this.link,
@@ -215,6 +226,7 @@ class AppColors extends ThemeExtension<AppColors> {
       infoSubtle: infoSubtle ?? this.infoSubtle,
       onInfoSubtle: onInfoSubtle ?? this.onInfoSubtle,
       scrim: scrim ?? this.scrim,
+      actionShadow: actionShadow ?? this.actionShadow,
     );
   }
 
@@ -233,6 +245,7 @@ class AppColors extends ThemeExtension<AppColors> {
       action: Color.lerp(action, other.action, t)!,
       actionPressed: Color.lerp(actionPressed, other.actionPressed, t)!,
       onAction: Color.lerp(onAction, other.onAction, t)!,
+      actionGradient: Color.lerp(actionGradient, other.actionGradient, t)!,
       actionSubtle: Color.lerp(actionSubtle, other.actionSubtle, t)!,
       onActionSubtle: Color.lerp(onActionSubtle, other.onActionSubtle, t)!,
       link: Color.lerp(link, other.link, t)!,
@@ -254,6 +267,7 @@ class AppColors extends ThemeExtension<AppColors> {
       infoSubtle: Color.lerp(infoSubtle, other.infoSubtle, t)!,
       onInfoSubtle: Color.lerp(onInfoSubtle, other.onInfoSubtle, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
+      actionShadow: Color.lerp(actionShadow, other.actionShadow, t)!,
     );
   }
 }
@@ -282,8 +296,28 @@ abstract final class AppRadius {
 }
 
 abstract final class AppSize {
-  /// Height of buttons and fields.
+  /// Height of fields and medium buttons.
   static const double control = 48;
+  static const double controlSmall = 36;
+  static const double controlLarge = 56;
+}
+
+enum AppPrimaryButton { solid, gradient, raised }
+
+enum AppFieldLook { filled, outlined, underlined }
+
+enum AppDepth { border, shadow, both }
+
+/// How the Neutral design language draws components. Change a value here to
+/// restyle every component that reads it.
+abstract final class AppLook {
+  /// The main button: one colour, a gradient of two neighbouring hues, or
+  /// one colour on a soft shadow of itself.
+  static const primaryButton = AppPrimaryButton.solid;
+  static const buttonWeight = FontWeight.w600;
+  static const field = AppFieldLook.filled;
+  /// How cards stand off the page.
+  static const depth = AppDepth.both;
 }
 
 abstract final class AppTheme {
@@ -298,100 +332,100 @@ abstract final class AppTheme {
     brightness: Brightness.light,
     primary: Color(0xFF2F6FE4),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFE5EEFF),
-    onPrimaryContainer: Color(0xFF063C99),
-    inversePrimary: Color(0xFFCADDFF),
+    primaryContainer: Color(0xFFE3EFFF),
+    onPrimaryContainer: Color(0xFF1D3D8F),
+    inversePrimary: Color(0xFFC8DEFF),
     secondary: Color(0xFF637491),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFE9EEF6),
-    onSecondaryContainer: Color(0xFF232D3E),
+    secondaryContainer: Color(0xFFE9EEF5),
+    onSecondaryContainer: Color(0xFF252C3C),
     tertiary: Color(0xFF9754A4),
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFF9E7FC),
-    onTertiaryContainer: Color(0xFF421749),
+    tertiaryContainer: Color(0xFFF7E8FB),
+    onTertiaryContainer: Color(0xFF401B44),
     surface: Color(0xFFFFFFFF),
     onSurface: Color(0xFF17181A),
     onSurfaceVariant: Color(0xFF585B5F),
     surfaceTint: Color(0xFF2F6FE4),
     inverseSurface: Color(0xFF2B2D2F),
     onInverseSurface: Color(0xFFF6F7F7),
-    error: Color(0xFFCA3134),
+    error: Color(0xFFCA2F47),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFFFE8E5),
-    onErrorContainer: Color(0xFF830011),
+    errorContainer: Color(0xFFFFE7E9),
+    onErrorContainer: Color(0xFF7E1223),
     outline: Color(0xFF8C8F94),
-    outlineVariant: Color(0xFFDBDCDF),
+    outlineVariant: Color(0xFFDBDCDE),
     scrim: Color(0xFF000000),
     shadow: Color(0xFF000000),
     surfaceBright: Color(0xFFFFFFFF),
     surfaceContainer: Color(0xFFEFF0F1),
-    surfaceContainerHigh: Color(0xFFEAEBED),
+    surfaceContainerHigh: Color(0xFFEAEBEC),
     surfaceContainerHighest: Color(0xFFE5E6E8),
-    surfaceContainerLow: Color(0xFFF4F5F6),
+    surfaceContainerLow: Color(0xFFF5F5F6),
     surfaceContainerLowest: Color(0xFFFFFFFF),
     surfaceDim: Color(0xFFD9DBDD),
-    primaryFixed: Color(0xFFE5EEFF),
-    primaryFixedDim: Color(0xFFCADDFF),
-    onPrimaryFixed: Color(0xFF001341),
-    onPrimaryFixedVariant: Color(0xFF1854C0),
-    secondaryFixed: Color(0xFFE9EEF6),
-    secondaryFixedDim: Color(0xFFD4DDEC),
-    onSecondaryFixed: Color(0xFF111825),
-    onSecondaryFixedVariant: Color(0xFF4C5B76),
-    tertiaryFixed: Color(0xFFF9E7FC),
-    tertiaryFixedDim: Color(0xFFF0CFF6),
-    onTertiaryFixed: Color(0xFF27082D),
-    onTertiaryFixedVariant: Color(0xFF7C3D87),
+    primaryFixed: Color(0xFFE3EFFF),
+    primaryFixedDim: Color(0xFFC8DEFF),
+    onPrimaryFixed: Color(0xFF08133E),
+    onPrimaryFixedVariant: Color(0xFF2655B9),
+    secondaryFixed: Color(0xFFE9EEF5),
+    secondaryFixedDim: Color(0xFFD4DDEA),
+    onSecondaryFixed: Color(0xFF141823),
+    onSecondaryFixedVariant: Color(0xFF4E5B74),
+    tertiaryFixed: Color(0xFFF7E8FB),
+    tertiaryFixedDim: Color(0xFFEDD1F4),
+    onTertiaryFixed: Color(0xFF250C28),
+    onTertiaryFixedVariant: Color(0xFF7A4083),
   );
 
   static const _darkScheme = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFF7CACFF),
-    onPrimary: Color(0xFF001341),
-    primaryContainer: Color(0xFF00256B),
-    onPrimaryContainer: Color(0xFFCADDFF),
+    primary: Color(0xFF7FACF3),
+    onPrimary: Color(0xFF0A1538),
+    primaryContainer: Color(0xFF15285C),
+    onPrimaryContainer: Color(0xFFCBDEFA),
     inversePrimary: Color(0xFF2F6FE4),
-    secondary: Color(0xFFB9C6DD),
-    onSecondary: Color(0xFF111825),
-    secondaryContainer: Color(0xFF37445B),
-    onSecondaryContainer: Color(0xFFE9EEF6),
-    tertiary: Color(0xFFE3B1EC),
-    onTertiary: Color(0xFF27082D),
-    tertiaryContainer: Color(0xFF5F2969),
-    onTertiaryContainer: Color(0xFFF9E7FC),
-    surface: Color(0xFF121416),
+    secondary: Color(0xFFB9C7DB),
+    onSecondary: Color(0xFF141823),
+    secondaryContainer: Color(0xFF3A4458),
+    onSecondaryContainer: Color(0xFFE9EEF5),
+    tertiary: Color(0xFFE0B3EB),
+    onTertiary: Color(0xFF250C28),
+    tertiaryContainer: Color(0xFF5D2E64),
+    onTertiaryContainer: Color(0xFFF7E8FB),
+    surface: Color(0xFF131415),
     onSurface: Color(0xFFF6F7F7),
     onSurfaceVariant: Color(0xFFC3C6C9),
-    surfaceTint: Color(0xFF7CACFF),
+    surfaceTint: Color(0xFF7FACF3),
     inverseSurface: Color(0xFFEDEEEF),
     onInverseSurface: Color(0xFF2B2D2F),
-    error: Color(0xFFFF7E77),
-    onError: Color(0xFF360003),
-    errorContainer: Color(0xFF5A0008),
-    onErrorContainer: Color(0xFFFFCFCA),
+    error: Color(0xFFFF7C89),
+    onError: Color(0xFF360007),
+    errorContainer: Color(0xFF580413),
+    onErrorContainer: Color(0xFFFFCED1),
     outline: Color(0xFF707378),
-    outlineVariant: Color(0xFF3B3D41),
+    outlineVariant: Color(0xFF3B3D40),
     scrim: Color(0xFF000000),
     shadow: Color(0xFF000000),
-    surfaceBright: Color(0xFF333638),
+    surfaceBright: Color(0xFF343538),
     surfaceContainer: Color(0xFF202224),
-    surfaceContainerHigh: Color(0xFF27292C),
-    surfaceContainerHighest: Color(0xFF2E3033),
-    surfaceContainerLow: Color(0xFF191B1D),
+    surfaceContainerHigh: Color(0xFF28292B),
+    surfaceContainerHighest: Color(0xFF2F3033),
+    surfaceContainerLow: Color(0xFF1A1B1C),
     surfaceContainerLowest: Color(0xFF0C0D0F),
-    surfaceDim: Color(0xFF121416),
-    primaryFixed: Color(0xFFE5EEFF),
-    primaryFixedDim: Color(0xFFCADDFF),
-    onPrimaryFixed: Color(0xFF001341),
-    onPrimaryFixedVariant: Color(0xFF1854C0),
-    secondaryFixed: Color(0xFFE9EEF6),
-    secondaryFixedDim: Color(0xFFD4DDEC),
-    onSecondaryFixed: Color(0xFF111825),
-    onSecondaryFixedVariant: Color(0xFF4C5B76),
-    tertiaryFixed: Color(0xFFF9E7FC),
-    tertiaryFixedDim: Color(0xFFF0CFF6),
-    onTertiaryFixed: Color(0xFF27082D),
-    onTertiaryFixedVariant: Color(0xFF7C3D87),
+    surfaceDim: Color(0xFF131415),
+    primaryFixed: Color(0xFFE3EFFF),
+    primaryFixedDim: Color(0xFFC8DEFF),
+    onPrimaryFixed: Color(0xFF08133E),
+    onPrimaryFixedVariant: Color(0xFF2655B9),
+    secondaryFixed: Color(0xFFE9EEF5),
+    secondaryFixedDim: Color(0xFFD4DDEA),
+    onSecondaryFixed: Color(0xFF141823),
+    onSecondaryFixedVariant: Color(0xFF4E5B74),
+    tertiaryFixed: Color(0xFFF7E8FB),
+    tertiaryFixedDim: Color(0xFFEDD1F4),
+    onTertiaryFixed: Color(0xFF250C28),
+    onTertiaryFixedVariant: Color(0xFF7A4083),
   );
 
   static String? get _serif => defaultTargetPlatform == TargetPlatform.iOS ? 'Georgia' : 'serif';
@@ -415,21 +449,37 @@ abstract final class AppTheme {
         labelSmall: TextStyle(fontFamily: brandFonts ? "Inter" : null, fontSize: 11, height: 1.364, fontWeight: FontWeight.w500, letterSpacing: 0),
       );
 
+  /// The line or border of text fields.
+  static InputBorder _fieldBorder(Color color, double width) {
+    final side = BorderSide(color: color, width: width);
+    return switch (AppLook.field) {
+      AppFieldLook.outlined => OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm), borderSide: side),
+      AppFieldLook.filled => UnderlineInputBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
+          borderSide: side,
+        ),
+      AppFieldLook.underlined => UnderlineInputBorder(borderRadius: BorderRadius.zero, borderSide: side),
+    };
+  }
+
   static ThemeData _build(ColorScheme scheme, AppColors colors) {
     final text = _textTheme;
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button));
     const buttonSize = Size(64, AppSize.control);
+    final buttonText = text.bodyLarge?.copyWith(fontWeight: AppLook.buttonWeight);
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.background,
       textTheme: text,
       extensions: [colors],
+      // iOS has no ripple: a pressed control just darkens.
+      splashFactory: defaultTargetPlatform == TargetPlatform.iOS ? NoSplash.splashFactory : null,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           backgroundColor: colors.action,
           foregroundColor: colors.onAction,
         ),
@@ -438,7 +488,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           foregroundColor: colors.text,
           side: BorderSide(color: colors.borderStrong),
         ),
@@ -447,17 +497,46 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: buttonSize,
           shape: buttonShape,
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
           foregroundColor: colors.link,
         ),
       ),
       cardTheme: CardThemeData(
         color: colors.surface,
-        elevation: 0.5,
+        surfaceTintColor: Colors.transparent,
+        elevation: switch (AppLook.depth) {
+          AppDepth.shadow => 2,
+          AppDepth.both => 0.5,
+          AppDepth.border => 0,
+        },
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: colors.border),
+          side: AppLook.depth == AppDepth.shadow ? BorderSide.none : BorderSide(color: colors.border),
         ),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: AppLook.field != AppFieldLook.underlined,
+        fillColor: AppLook.field == AppFieldLook.filled ? colors.surfaceMuted : colors.surface,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppLook.field == AppFieldLook.underlined ? 0 : AppSpace.s3,
+          vertical: AppSpace.s3,
+        ),
+        hintStyle: text.bodyLarge?.copyWith(color: colors.textMuted),
+        helperStyle: text.bodySmall?.copyWith(color: colors.textMuted),
+        errorStyle: text.bodySmall?.copyWith(color: colors.onDangerSubtle),
+        enabledBorder: _fieldBorder(colors.borderStrong, 1),
+        focusedBorder: _fieldBorder(colors.focus, 2),
+        errorBorder: _fieldBorder(colors.danger, 2),
+        focusedErrorBorder: _fieldBorder(colors.danger, 2),
+        disabledBorder: _fieldBorder(colors.border, 1),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.onActionSubtle,
+        textColor: colors.text,
+        titleTextStyle: text.bodyLarge?.copyWith(color: colors.text),
+        subtitleTextStyle: text.bodyMedium?.copyWith(color: colors.textMuted),
+        leadingAndTrailingTextStyle: text.bodyLarge?.copyWith(color: colors.textMuted),
+        minTileHeight: 48,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,

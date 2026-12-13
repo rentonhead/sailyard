@@ -89,13 +89,19 @@ func Preview(themes []theme.Theme) string {
   .badge { position: absolute; top: -4px; left: calc(50%% + 4px); min-width: 16px; height: 16px; border-radius: 8px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-sizing: border-box; }
   .field { display: flex; align-items: center; padding: 0 14px; box-sizing: border-box; font-size: 15px; }
   .cap { text-align: center; font-size: 12px; color: #777; margin-top: 8px; }
+  .sheets { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+  .sheet { flex: 1 1 460px; min-width: 0; border-radius: 16px; padding: 20px; box-sizing: border-box; }
+  .sheet h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; opacity: .7; }
+  .sheet h3 + * { margin-bottom: 18px; }
+  .line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
   footer { color: #777; font-size: 12px; }
 </style>
 </head>
 <body>
 <main>
 <h1>Design languages</h1>
-<p class="lead">Each language is a complete look: colour scales, type, corners, density and depth. Pick one in <code>sailyard.yaml</code>, set your brand colour as the accent, and <code>sailyard ui init</code> writes the theme for your framework. Every text and background pair below is checked for contrast.</p>
+<p class="lead">Each language is a complete look: colour scales, type, corners, density, depth, buttons and fields. Pick one in <code>sailyard.yaml</code>, set your brand colour as the accent, and <code>sailyard ui init</code> writes the theme and components for your framework. Every text and background pair below is checked for contrast in light and dark mode.</p>
 `, strings.Join(q, "&"))
 
 	for _, t := range themes {
@@ -126,13 +132,20 @@ func Preview(themes []theme.Theme) string {
 		if t.ButtonRadius < 0 {
 			button = "pill-shaped"
 		}
-		w(`<div class="facts"><b>Fonts</b><span>%s headings, %s body%s</span><b>Accent</b><span>%s</span><b>Corners</b><span>%s to %s pt; buttons %s</span><b>Density</b><span>controls %s pt high</span><b>Depth</b><span>%s</span><b>Icons</b><span>%s strokes</span></div>`,
+		primary := map[string]string{"solid": "one solid colour", "gradient": "a gradient of two neighbouring hues", "raised": "solid, on a soft shadow of its own colour"}[l.Buttons.Primary]
+		press := map[string]string{"darken": "darkens", "scale": "shrinks slightly", "fade": "fades"}[l.Buttons.Press]
+		w(`<div class="facts"><b>Fonts</b><span>%s headings, %s body%s</span><b>Accent</b><span>%s</span><b>Harmony</b><span>%s: the tertiary colour sits %s° from the accent</span><b>Corners</b><span>%s to %s pt; buttons %s</span><b>Density</b><span>controls %s pt high</span><b>Buttons</b><span>primary is %s; on iOS a pressed button %s</span><b>Fields</b><span>%s</span><b>Depth</b><span>%s</span><b>Icons</b><span>%s strokes</span></div>`,
 			html.EscapeString(l.Fonts.Heading), html.EscapeString(l.Fonts.Body), html.EscapeString(mono), t.Accent.Hex(),
-			num(t.Radius[0].Value), num(t.Radius[len(t.Radius)-1].Value), button, num(t.Control),
+			l.Harmony, num(l.HarmonyTurn()),
+			num(t.Radius[0].Value), num(t.Radius[len(t.Radius)-1].Value), button, num(t.Control), primary, press, l.Fields,
 			map[string]string{"shadow": "soft shadows", "border": "hairline borders, no shadows", "both": "hairline borders and a light shadow"}[l.Depth], l.Icons)
 		w(`</div>`)
 		for _, m := range []theme.Mode{t.Light, t.Dark} {
 			phone(&b, t, m)
+		}
+		w(`</div><div class="sheets">`)
+		for _, m := range []theme.Mode{t.Light, t.Dark} {
+			sheet(&b, t, m)
 		}
 		w(`</div></section>`)
 	}
@@ -156,10 +169,6 @@ func phone(b *strings.Builder, t theme.Theme, m theme.Mode) {
 		}
 		return "0"
 	}
-	btnRadius := num(t.ButtonRadius)
-	if t.ButtonRadius < 0 {
-		btnRadius = "999"
-	}
 	stroke := map[string]float64{"light": 1.4, "regular": 1.8, "bold": 2.3}[t.Language.Icons]
 	card := fmt.Sprintf("background:%s;border-radius:%spx;", c("surface"), r("lg"))
 	switch t.Language.Depth {
@@ -174,24 +183,27 @@ func phone(b *strings.Builder, t theme.Theme, m theme.Mode) {
 		}
 	}
 	h := num(t.Control)
-	disp, ttl, bd, cap := t.Style("title"), t.Style("headline"), t.Style("body"), t.Style("footnote")
+	disp, bd, cap := t.Style("title"), t.Style("body"), t.Style("footnote")
 
 	w(`<div><div class="phone"><div class="screen" style="background:%s;color:%s;--border:%s;font-family:%s">`, c("background"), c("text"), c("border"), body)
 	w(`<div class="body">`)
 	w(`<div style="font-family:%s;font-size:%spx;line-height:%spx;font-weight:%d;letter-spacing:%spx">Settings</div>`, head, num(disp.Size), num(disp.LineHeight), disp.Weight, num(disp.Tracking))
 	w(`<div class="field" style="height:%spx;background:%s;border-radius:%spx;color:%s;gap:8px">%sSearch</div>`, h, c("surfaceMuted"), r("md"), c("textMuted"), icon("search", c("textMuted"), stroke))
 	w(`<div style="%s">`, card)
-	for _, row := range []struct{ icon, label, value string }{{"person", "Account", ""}, {"globe", "Language", "English"}, {"lock", "Privacy", ""}} {
-		w(`<div class="row" style="font-size:%spx">%s<span style="flex:1">%s</span><span style="color:%s;font-size:%spx">%s</span>%s</div>`,
-			num(bd.Size), icon(row.icon, c("action"), stroke), row.label, c("textMuted"), num(cap.Size), row.value, icon("chev", c("textMuted"), stroke))
+	for _, row := range []struct{ icon, label, value string }{{"person", "Account", "tag"}, {"globe", "Language", "English"}, {"lock", "Privacy", ""}} {
+		value := fmt.Sprintf(`<span style="color:%s;font-size:%spx">%s</span>`, c("textMuted"), num(cap.Size), row.value)
+		if row.value == "tag" {
+			value = previewTag(t, m, "accent", "Pro")
+		}
+		w(`<div class="row" style="font-size:%spx"><span style="display:flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:%spx;background:%s">%s</span><span style="flex:1">%s</span>%s%s</div>`,
+			num(bd.Size), r("sm"), c("actionSubtle"), icon(row.icon, c("onActionSubtle"), stroke), row.label, value, icon("chev", c("textMuted"), stroke))
 	}
 	w(`</div>`)
 	w(`<div style="font-size:%spx;color:%s;padding:0 4px">Signed in as Deniz. Your data stays on this device until you turn on sync.</div>`, num(cap.Size), c("textMuted"))
 	w(`<div style="font-size:%spx;line-height:%spx;color:%s;background:%s;border-radius:%spx;padding:10px 12px">Backup finished</div>`, num(cap.Size), num(cap.LineHeight), c("onSuccessSubtle"), c("successSubtle"), r("md"))
-	w(`<div class="btn" style="height:%spx;border-radius:%spx;background:%s;color:%s;font-size:%spx">Save changes</div>`, h, btnRadius, c("action"), c("onAction"), num(ttl.Size))
-	w(`<div style="display:flex;gap:8px"><div class="btn" style="flex:1;height:%spx;border-radius:%spx;border:1px solid %s;color:%s;font-size:%spx">Cancel</div>`, h, btnRadius, c("borderStrong"), c("text"), num(ttl.Size))
-	w(`<div class="btn" style="flex:1;height:%spx;border-radius:%spx;background:%s;color:%s;font-size:%spx">Delete</div></div>`, h, btnRadius, c("danger"), c("onDanger"), num(ttl.Size))
-	w(`<div class="btn" style="height:%spx;color:%s;font-size:%spx">Learn more</div>`, h, c("link"), num(ttl.Size))
+	w(`%s`, previewButton(t, m, "primary", "medium", "Save changes", "width:100%"))
+	w(`<div style="display:flex;gap:8px">%s%s</div>`, previewButton(t, m, "outline", "medium", "Cancel", "flex:1"), previewButton(t, m, "destructive", "medium", "Delete", "flex:1"))
+	w(`%s`, previewButton(t, m, "ghost", "medium", "Learn more", "width:100%"))
 	w(`</div><div class="tabs" style="background:%s">`, c("surface"))
 	for i, tab := range []struct{ icon, label string }{{"home", "Home"}, {"search", "Explore"}, {"bell", "Inbox"}, {"person", "Settings"}} {
 		col := c("textMuted")
@@ -206,4 +218,125 @@ func phone(b *strings.Builder, t theme.Theme, m theme.Mode) {
 		w(`<div class="tab" style="color:%s;font-weight:%d">%s%s%s</div>`, col, weight, icon(tab.icon, col, stroke), badge, tab.label)
 	}
 	w(`</div></div></div><div class="cap">%s</div></div>`, map[bool]string{false: "Light", true: "Dark"}[m.Dark])
+}
+
+// rgba is a role as a CSS colour, with its alpha.
+func rgba(m theme.Mode, name string) string {
+	r := m.Role(name)
+	if r.Alpha >= 1 {
+		return r.Color.Hex()
+	}
+	red, green, blue := r.Color.Bytes()
+	return fmt.Sprintf("rgba(%d,%d,%d,%s)", red, green, blue, num(r.Alpha))
+}
+
+// previewButton draws a button the way the generated components do.
+func previewButton(t theme.Theme, m theme.Mode, variant, size, label, extra string) string {
+	c := func(name string) string { return m.Get(name).Hex() }
+	h := map[string]float64{"small": t.ControlSmall, "medium": t.Control, "large": t.ControlLarge}[size]
+	pad := map[string]string{"small": "12", "medium": "20", "large": "24"}[size]
+	font := t.Style("body")
+	if size == "small" {
+		font = t.Style("subhead")
+	}
+	radius := num(t.ButtonRadius)
+	if t.ButtonRadius < 0 {
+		radius = "999"
+	}
+	style := fmt.Sprintf("height:%spx;padding:0 %spx;border-radius:%spx;font-size:%spx;font-weight:%d;", num(h), pad, radius, num(font.Size), t.Language.Buttons.Weight)
+	switch variant {
+	case "primary":
+		style += "color:" + c("onAction") + ";"
+		switch t.Language.Buttons.Primary {
+		case "gradient":
+			style += fmt.Sprintf("background:linear-gradient(90deg,%s,%s);", c("action"), c("actionGradient"))
+		case "raised":
+			style += fmt.Sprintf("background:%s;box-shadow:0 6px 12px %s;", c("action"), rgba(m, "actionShadow"))
+		default:
+			style += "background:" + c("action") + ";"
+		}
+	case "tonal":
+		style += fmt.Sprintf("background:%s;color:%s;", c("actionSubtle"), c("onActionSubtle"))
+	case "outline":
+		style += fmt.Sprintf("background:%s;color:%s;border:1px solid %s;", c("surface"), c("text"), c("borderStrong"))
+	case "ghost":
+		style += "color:" + c("link") + ";"
+	case "destructive":
+		style += fmt.Sprintf("background:%s;color:%s;", c("danger"), c("onDanger"))
+	case "disabled":
+		style += fmt.Sprintf("background:%s;color:%s;opacity:.4;", c("action"), c("onAction"))
+	}
+	return fmt.Sprintf(`<div class="btn" style="%s%s">%s</div>`, style, extra, label)
+}
+
+// previewTag draws a tag in one of its tones.
+func previewTag(t theme.Theme, m theme.Mode, tone, label string) string {
+	roles := map[string][2]string{
+		"neutral": {"textMuted", "surfaceMuted"},
+		"accent":  {"onActionSubtle", "actionSubtle"},
+		"success": {"onSuccessSubtle", "successSubtle"},
+		"warning": {"onWarningSubtle", "warningSubtle"},
+		"danger":  {"onDangerSubtle", "dangerSubtle"},
+		"info":    {"onInfoSubtle", "infoSubtle"},
+	}[tone]
+	fg, bg := roles[0], roles[1]
+	return fmt.Sprintf(`<span style="display:inline-block;font-size:%spx;font-weight:600;padding:3px 8px;border-radius:%spx;background:%s;color:%s">%s</span>`,
+		num(t.Style("caption").Size), num(t.Radius[0].Value), m.Get(bg).Hex(), m.Get(fg).Hex(), label)
+}
+
+// previewField draws a text field in the language's field look, in one of
+// three states: "rest", "focus" or "error".
+func previewField(t theme.Theme, m theme.Mode, state, label, value string) string {
+	c := func(name string) string { return m.Get(name).Hex() }
+	line, width := c("borderStrong"), 1
+	switch state {
+	case "focus":
+		line, width = c("focus"), 2
+	case "error":
+		line, width = c("danger"), 2
+	}
+	sm := num(t.Radius[1].Value)
+	box := fmt.Sprintf("height:%spx;font-size:%spx;", num(t.Control), num(t.Style("body").Size))
+	switch t.Language.Fields {
+	case "filled":
+		box += fmt.Sprintf("background:%s;border-radius:%spx %spx 0 0;border-bottom:%dpx solid %s;padding:0 12px;", c("surfaceMuted"), sm, sm, width, line)
+	case "outlined":
+		box += fmt.Sprintf("background:%s;border-radius:%spx;border:%dpx solid %s;padding:0 %dpx;", c("surface"), sm, width, line, 13-width)
+	default:
+		box += fmt.Sprintf("border-bottom:%dpx solid %s;", width, line)
+	}
+	caret := ""
+	if state == "focus" {
+		caret = fmt.Sprintf(`<span style="width:2px;height:20px;background:%s;margin-left:1px"></span>`, c("link"))
+	}
+	text := fmt.Sprintf(`<span style="color:%s">%s</span>`, c("text"), value)
+	if value == "" {
+		text = fmt.Sprintf(`<span style="color:%s">name@example.com</span>`, c("textMuted"))
+	}
+	note := fmt.Sprintf(`<div style="font-size:%spx;color:%s;margin-top:6px">We never share it.</div>`, num(t.Style("footnote").Size), c("textMuted"))
+	if state == "error" {
+		note = fmt.Sprintf(`<div style="font-size:%spx;color:%s;margin-top:6px">Enter a full email address.</div>`, num(t.Style("footnote").Size), c("onDangerSubtle"))
+	}
+	return fmt.Sprintf(`<div><div style="font-size:%spx;color:%s;margin-bottom:8px">%s</div><div class="field" style="%s">%s%s</div>%s</div>`,
+		num(t.Style("subhead").Size), c("text"), label, box, text, caret, note)
+}
+
+// sheet shows every component variant in one mode.
+func sheet(b *strings.Builder, t theme.Theme, m theme.Mode) {
+	w := func(format string, a ...any) { fmt.Fprintf(b, format, a...) }
+	c := func(name string) string { return m.Get(name).Hex() }
+	w(`<div class="sheet" style="background:%s;color:%s;font-family:%s">`, c("background"), c("text"), html.EscapeString(cssFamily(t, false)))
+	w(`<h3>Buttons · %s</h3><div class="line">`, map[bool]string{false: "light", true: "dark"}[m.Dark])
+	for _, v := range []struct{ variant, label string }{{"primary", "Primary"}, {"tonal", "Tonal"}, {"outline", "Outline"}, {"ghost", "Ghost"}, {"destructive", "Delete"}} {
+		w(`%s`, previewButton(t, m, v.variant, "medium", v.label, ""))
+	}
+	w(`</div><h3>Sizes</h3><div class="line">%s%s%s%s</div>`,
+		previewButton(t, m, "primary", "small", "Small", ""), previewButton(t, m, "primary", "medium", "Medium", ""),
+		previewButton(t, m, "primary", "large", "Large", ""), previewButton(t, m, "disabled", "medium", "Disabled", ""))
+	w(`<h3>Fields</h3><div class="fields">%s%s%s</div>`,
+		previewField(t, m, "rest", "Email", ""), previewField(t, m, "focus", "Email", "deniz@"), previewField(t, m, "error", "Email", "deniz@"))
+	w(`<h3>Tags</h3><div class="line">%s%s%s%s%s%s</div>`,
+		previewTag(t, m, "neutral", "Draft"), previewTag(t, m, "accent", "New"), previewTag(t, m, "success", "Paid"),
+		previewTag(t, m, "warning", "Due soon"), previewTag(t, m, "danger", "Overdue"), previewTag(t, m, "info", "Beta"))
+	w(`</div>`)
 }

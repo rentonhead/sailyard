@@ -20,7 +20,11 @@ type Theme struct {
 	Radius []Size
 	// ButtonRadius is the corner radius of buttons; -1 means pill-shaped.
 	ButtonRadius float64
+	// Control is the height of fields and medium buttons; small and
+	// large buttons use ControlSmall and ControlLarge.
 	Control      float64
+	ControlSmall float64
+	ControlLarge float64
 	Motion       Motion
 }
 
@@ -105,12 +109,12 @@ func Build(lang Language, accent string) (Theme, error) {
 	t.Scales = []NamedScale{
 		{"accent", a},
 		{"neutral", color.NewTintedScale(lang.Neutral.Hue, lang.Neutral.Chroma)},
-		{"secondary", color.NewTintedScale(o.H, math.Min(o.C*0.3, 0.05))},
-		{"tertiary", color.NewTintedScale(math.Mod(o.H+60, 360), math.Min(o.C*0.8, 0.14))},
-		{"danger", color.NewTintedScale(25, 0.19)},
-		{"success", color.NewTintedScale(150, 0.14)},
-		{"warning", color.NewTintedScale(65, 0.15)},
-		{"info", color.NewTintedScale(250, 0.13)},
+		{"secondary", color.NewTintedScale(o.H, math.Min(a.Chroma*0.3, 0.05))},
+		{"tertiary", color.NewTintedScale(math.Mod(o.H+harmonies[lang.Harmony], 360), math.Min(a.Chroma*0.8, 0.14))},
+		{"danger", color.NewTintedScale(harmonize(25, o.H, 18, 40), 0.19)},
+		{"success", color.NewTintedScale(harmonize(150, o.H, 135, 165), 0.14)},
+		{"warning", color.NewTintedScale(harmonize(65, o.H, 50, 85), 0.15)},
+		{"info", color.NewTintedScale(harmonize(250, o.H, 225, 265), 0.13)},
 	}
 	t.Light = buildMode(t, false)
 	t.Dark = buildMode(t, true)
@@ -125,6 +129,8 @@ func Build(lang Language, accent string) (Theme, error) {
 		}
 	}
 	t.Control = float64(lang.Density)
+	t.ControlSmall = t.Control - 12
+	t.ControlLarge = t.Control + 8
 	t.Motion = Motion{Fast: 120, Normal: 220, Slow: 360, Easing: [4]float64{0.2, 0, 0, 1}}
 	return t, nil
 }
@@ -144,10 +150,55 @@ var (
 	black = color.RGB{}
 )
 
-// onColor picks the text colour for a filled background: the dark end of
-// the scale or white, whichever is clearer.
+// harmonies are the hue turns, in degrees, from the accent to the
+// tertiary colour. "tonal" is Material's own (+60).
+var harmonies = map[string]float64{
+	"tonal":         60,
+	"analogous":     30,
+	"complementary": 180,
+	"split":         150,
+	"triadic":       120,
+}
+
+// harmonize turns a status hue towards the accent by half the difference,
+// at most 15 degrees, the way Material's Blend.harmonize does, so red,
+// green, amber and blue sit with the brand instead of clashing with it.
+// When the accent is already within 25 degrees, the status hue turns away
+// instead, so a red brand's Save and Delete buttons don't look the same.
+// The result stays inside [lo, hi] so danger still reads as red.
+func harmonize(h, accent, lo, hi float64) float64 {
+	d := math.Mod(accent-h+540, 360) - 180
+	var out float64
+	switch {
+	case math.Abs(d) < 25 && d >= 0:
+		out = accent - 25
+	case math.Abs(d) < 25:
+		out = accent + 25
+	default:
+		out = h + math.Copysign(math.Min(math.Abs(d)*0.5, 15), d)
+	}
+	return math.Max(lo, math.Min(hi, out))
+}
+
+// apart is how far, in OKLab, a status fill must sit from the action
+// colour; closer than this and the two buttons read as one.
+const apart = 0.1
+
+// onColor picks the text colour for a filled background: white or the
+// dark end of the scale. The WCAG ratio alone prefers dark text on
+// mid-tone colours such as orange or green, where most people read white
+// more easily, so the background's lightness decides first: below an
+// OKLab lightness of 0.65 (about where Material switches to light text)
+// white is preferred whenever it reaches 4.5:1.
 func onColor(bg color.RGB, dark color.RGB) color.RGB {
-	if color.Contrast(white, bg) >= color.Contrast(dark, bg) {
+	w, d := color.Contrast(white, bg), color.Contrast(dark, bg)
+	preferWhite := bg.OKLCH().L < 0.65
+	switch {
+	case preferWhite && w >= 4.5:
+		return white
+	case !preferWhite && d >= 4.5:
+		return dark
+	case w >= d:
 		return white
 	}
 	return dark
@@ -155,14 +206,13 @@ func onColor(bg color.RGB, dark color.RGB) color.RGB {
 
 // fill picks the step of a scale used as a filled background, such as a
 // primary button. It starts at the preferred step and moves away from the
-// page colour until the fill stands out from the page (3:1) and its text
+// page colour until the fill stands out from the page (3:1) and its label
 // is readable (4.5:1).
 func fill(s color.Scale, prefer int, page color.RGB, darkMode bool) (color.RGB, int) {
 	i := indexOf(prefer)
 	for {
 		c := s.Colors()[i]
-		on := onColor(c, s.Step(950))
-		if color.Contrast(c, page) >= 3 && color.Contrast(on, c) >= 4.5 {
+		if color.Contrast(c, page) >= 3 && color.Contrast(onColor(c, s.Step(950)), c) >= 4.5 {
 			return c, i
 		}
 		if darkMode {
@@ -190,6 +240,10 @@ func indexOf(step int) int {
 
 func buildMode(t Theme, dark bool) Mode {
 	a, n := t.Scale("accent"), t.Scale("neutral")
+	if dark {
+		// Saturated colours vibrate against dark backgrounds.
+		a = a.Muted(0.85)
+	}
 	m := Mode{Dark: dark}
 	add := func(name, path string, c color.RGB) {
 		m.Roles = append(m.Roles, Role{Name: name, Path: path, Color: c, Alpha: 1})
@@ -244,6 +298,7 @@ func buildMode(t Theme, dark bool) Mode {
 	add("action", "action.default", action)
 	add("actionPressed", "action.pressed", a.Colors()[pressed])
 	add("onAction", "action.on", onAction)
+	add("actionGradient", "action.gradient", gradientEnd(action, onAction, page))
 	add("actionSubtle", "action.subtle", a.Step(pick(100, 900)))
 	add("onActionSubtle", "action.onSubtle", a.Step(pick(800, 200)))
 	add("link", "text.link", linkColor(a, page, dark))
@@ -251,16 +306,56 @@ func buildMode(t Theme, dark bool) Mode {
 
 	for _, s := range []string{"danger", "success", "warning", "info"} {
 		sc := t.Scale(s)
-		c, _ := fill(sc, pick(600, 400), page, dark)
+		c, i := fill(sc, pick(600, 400), page, dark)
+		// Step away from the page while the fill looks like the action
+		// colour. Moving away keeps both contrast checks passing.
+		for color.Distance(c, action) < apart {
+			if dark && i > 0 {
+				i--
+			} else if !dark && i < len(color.Steps)-1 {
+				i++
+			} else {
+				break
+			}
+			c = sc.Colors()[i]
+		}
 		add(s, s+".default", c)
 		add("on"+title(s), s+".on", onColor(c, sc.Step(950)))
 		add(s+"Subtle", s+".subtle", sc.Step(pick(100, 900)))
 		add("on"+title(s)+"Subtle", s+".onSubtle", sc.Step(pick(800, 200)))
 	}
 	m.Roles = append(m.Roles, Role{Name: "scrim", Path: "overlay.scrim", Color: black, Alpha: map[bool]float64{false: 0.4, true: 0.6}[dark]})
+	// The coloured shadow under raised buttons.
+	if dark {
+		m.Roles = append(m.Roles, Role{Name: "actionShadow", Path: "action.shadow", Color: black, Alpha: 0.5})
+	} else {
+		m.Roles = append(m.Roles, Role{Name: "actionShadow", Path: "action.shadow", Color: action, Alpha: 0.35})
+	}
 
 	m.Material = material(t, m, dark)
 	return m
+}
+
+// gradientEnd is the second stop of a gradient button: the action colour
+// turned 25 degrees along the colour wheel (an analogous hue). Its
+// lightness moves until the label is as readable as on the first stop
+// and the stop still stands out from the page; when both can't hold, the
+// gradient falls back to the plain action colour.
+func gradientEnd(action, on, page color.RGB) color.RGB {
+	o := action.OKLCH()
+	end := color.OKLCH{L: o.L, C: o.C, H: math.Mod(o.H+25, 360)}
+	step := -0.01
+	if on != white {
+		step = 0.01
+	}
+	for i := 0; i < 40; i++ {
+		c := end.RGB().Quantize()
+		if color.Contrast(on, c) >= 4.5 && color.Contrast(c, page) >= 3 {
+			return c
+		}
+		end.L += step
+	}
+	return action
 }
 
 // linkColor is the accent as text on the page: the step closest to the
@@ -433,3 +528,16 @@ func (t Theme) MaterialType() []TextStyle {
 		rename("labelSmall", medium(scaled(t.Style("caption"), 11.0/12))),
 	}
 }
+
+// Role returns a named role with its alpha, from the semantic roles.
+func (m Mode) Role(name string) Role {
+	for _, r := range m.Roles {
+		if r.Name == name {
+			return r
+		}
+	}
+	panic(fmt.Sprintf("theme: no role %q", name))
+}
+
+// HarmonyTurn is how many degrees the tertiary hue sits from the accent.
+func (l Language) HarmonyTurn() float64 { return harmonies[l.Harmony] }

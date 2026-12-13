@@ -9,38 +9,40 @@ import UIKit
 /// The app's colours. Each one has a light and a dark value and follows
 /// the system appearance. Use these instead of writing colours in views.
 enum AppColor {
-    static let background = Color(light: 0xffffff, dark: 0x121416)
-    static let surface = Color(light: 0xffffff, dark: 0x1e1f22)
-    static let surfaceMuted = Color(light: 0xedeeef, dark: 0x292b2e)
+    static let background = Color(light: 0xffffff, dark: 0x131415)
+    static let surface = Color(light: 0xffffff, dark: 0x1e1f21)
+    static let surfaceMuted = Color(light: 0xedeeef, dark: 0x2a2b2e)
     static let text = Color(light: 0x17181a, dark: 0xf6f7f7)
     static let textMuted = Color(light: 0x585b5f, dark: 0xc3c6c9)
     static let textInverse = Color(light: 0xf6f7f7, dark: 0x17181a)
-    static let border = Color(light: 0xdbdcdf, dark: 0x3b3d41)
+    static let border = Color(light: 0xdbdcde, dark: 0x3b3d40)
     static let borderStrong = Color(light: 0x8c8f94, dark: 0x707378)
-    static let action = Color(light: 0x2f6fe4, dark: 0x7cacff)
-    static let actionPressed = Color(light: 0x1854c0, dark: 0xa6c7ff)
-    static let onAction = Color(light: 0xffffff, dark: 0x001341)
-    static let actionSubtle = Color(light: 0xe5eeff, dark: 0x00256b)
-    static let onActionSubtle = Color(light: 0x063c99, dark: 0xcaddff)
-    static let link = Color(light: 0x2f6fe4, dark: 0xa6c7ff)
-    static let focus = Color(light: 0x4e8dff, dark: 0x7cacff)
-    static let danger = Color(light: 0xca3134, dark: 0xff7e77)
-    static let onDanger = Color(light: 0xffffff, dark: 0x360003)
-    static let dangerSubtle = Color(light: 0xffe8e5, dark: 0x5a0008)
-    static let onDangerSubtle = Color(light: 0x830011, dark: 0xffcfca)
-    static let success = Color(light: 0x006e30, dark: 0x6cc180)
-    static let onSuccess = Color(light: 0xffffff, dark: 0x001f09)
-    static let successSubtle = Color(light: 0xdef5e2, dark: 0x003715)
-    static let onSuccessSubtle = Color(light: 0x005322, dark: 0xc0e9c7)
-    static let warning = Color(light: 0xa46100, dark: 0xe59743)
-    static let onWarning = Color(light: 0xffffff, dark: 0x271300)
-    static let warningSubtle = Color(light: 0xffead6, dark: 0x432400)
-    static let onWarningSubtle = Color(light: 0x623800, dark: 0xfcd4ae)
-    static let info = Color(light: 0x2b76bb, dark: 0x6fb0f2)
-    static let onInfo = Color(light: 0xffffff, dark: 0x001932)
-    static let infoSubtle = Color(light: 0xe1f0ff, dark: 0x002e54)
-    static let onInfoSubtle = Color(light: 0x00457b, dark: 0xc3e0ff)
+    static let action = Color(light: 0x2f6fe4, dark: 0x7facf3)
+    static let actionPressed = Color(light: 0x2655b9, dark: 0xa8c8f7)
+    static let onAction = Color(light: 0xffffff, dark: 0x0a1538)
+    static let actionGradient = Color(light: 0x725ddf, dark: 0xa3a1f1)
+    static let actionSubtle = Color(light: 0xe3efff, dark: 0x15285c)
+    static let onActionSubtle = Color(light: 0x1d3d8f, dark: 0xcbdefa)
+    static let link = Color(light: 0x2f6fe4, dark: 0xa8c8f7)
+    static let focus = Color(light: 0x4a8dff, dark: 0x7facf3)
+    static let danger = Color(light: 0xca2f47, dark: 0xff7c89)
+    static let onDanger = Color(light: 0xffffff, dark: 0x360007)
+    static let dangerSubtle = Color(light: 0xffe7e9, dark: 0x580413)
+    static let onDangerSubtle = Color(light: 0x7e1223, dark: 0xffced1)
+    static let success = Color(light: 0x006c4f, dark: 0x51c398)
+    static let onSuccess = Color(light: 0xffffff, dark: 0x001e16)
+    static let successSubtle = Color(light: 0xdcf5e9, dark: 0x003628)
+    static let onSuccessSubtle = Color(light: 0x00513c, dark: 0xbae9d4)
+    static let warning = Color(light: 0xb45300, dark: 0xe99453)
+    static let onWarning = Color(light: 0xffffff, dark: 0x300a00)
+    static let warningSubtle = Color(light: 0xfeead9, dark: 0x4f1900)
+    static let onWarningSubtle = Color(light: 0x712b00, dark: 0xfad4b5)
+    static let info = Color(light: 0x00628e, dark: 0xbbe3fa)
+    static let onInfo = Color(light: 0xffffff, dark: 0x001a2e)
+    static let infoSubtle = Color(light: 0xddf2fd, dark: 0x00304c)
+    static let onInfoSubtle = Color(light: 0x00496e, dark: 0xbbe3fa)
     static let scrim = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.4, darkAlpha: 0.6)
+    static let actionShadow = Color(light: 0x2f6fe4, dark: 0x000000, lightAlpha: 0.35, darkAlpha: 0.5)
 }
 
 extension Color {
@@ -152,10 +154,34 @@ enum AppRadius {
 }
 
 enum AppSize {
-    /// Height of buttons and fields.
+    /// Height of fields and medium buttons.
     static let control: CGFloat = 48
+    static let controlSmall: CGFloat = 36
+    static let controlLarge: CGFloat = 56
     /// The smallest tap area Apple recommends.
     static let minTapTarget: CGFloat = 44
+}
+
+// MARK: - Look
+
+/// How the Neutral design language draws components. Change a value here
+/// to restyle every component that reads it.
+enum AppLook {
+    enum PrimaryButton { case solid, gradient, raised }
+    enum Press { case darken, scale, fade }
+    enum Field { case filled, outlined, underlined }
+    enum Depth { case border, shadow, both }
+
+    /// The main button: one colour, a gradient of two neighbouring hues,
+    /// or one colour on a soft shadow of itself.
+    static let primaryButton: PrimaryButton = .solid
+    /// What a button does while it's held down. With Reduce Motion on,
+    /// .scale darkens instead.
+    static let press: Press = .darken
+    static let buttonWeight: Font.Weight = .semibold
+    static let field: Field = .filled
+    /// How cards stand off the page.
+    static let depth: Depth = .both
 }
 
 // MARK: - Cards
@@ -163,10 +189,13 @@ enum AppSize {
 extension View {
     /// A card: the raised surface with this design language's corners and depth.
     func appCard(padding: CGFloat = AppSpace.s4) -> some View {
-        self
+        let shape = RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous)
+        let border = AppLook.depth != .shadow
+        let shadow = AppLook.depth != .border
+        return self
             .padding(padding)
-            .background(AppColor.surface, in: RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous).strokeBorder(AppColor.border, lineWidth: 1))
-            .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+            .background(AppColor.surface, in: shape)
+            .overlay { if border { shape.strokeBorder(AppColor.border, lineWidth: 1) } }
+            .shadow(color: .black.opacity(shadow ? 0.08 : 0), radius: AppLook.depth == .both ? 4 : 12, y: AppLook.depth == .both ? 1 : 4)
     }
 }
