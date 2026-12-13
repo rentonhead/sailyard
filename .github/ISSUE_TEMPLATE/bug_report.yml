@@ -1,5 +1,5 @@
 name: Bug or doc error
-description: Something is wrong, either in the docs today or in the code later
+description: Something is wrong in the docs or in the code
 labels: ["bug"]
 body:
   - type: textarea

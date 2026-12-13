@@ -1,6 +1,8 @@
 # Roadmap
 
 > Status: **proposal**. No dates yet. We'd rather publish dates once there are a few contributors and we know how fast things actually move.
+>
+> Some of weeks 1 and 2 below started early: the Go module, CI on Linux, macOS and Windows, the performance tests, a first draft of the manifest format, detection for all four frameworks, and the check engine with its first 16 rules. The sample apps made with each framework's own generator don't exist yet. The tests use small hand-written projects instead.
 
 ## Scope of the first version
 

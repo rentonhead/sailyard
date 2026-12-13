@@ -5,7 +5,7 @@
 Sailyard is an open-source toolkit for the parts of mobile app development that AI coding agents usually get wrong: consistent UI, privacy policies and store forms, store review rules, and the release process. It's meant to work the same way whether the app is written in React Native, Flutter, SwiftUI or Jetpack Compose.
 
 > [!IMPORTANT]
-> **Early days.** The first piece works: `sailyard init` and `sailyard check` read React Native (including Expo), Flutter, SwiftUI and Jetpack Compose projects and run 15 checks. The UI kit, the legal documents, releasing and the MCP server are still design documents. Nothing has been released yet, so for now you build it from source.
+> **Early days.** The first piece works: `sailyard init` and `sailyard check` read React Native (including Expo), Flutter, SwiftUI and Jetpack Compose projects and run 16 checks. The UI kit, the legal documents, releasing and the MCP server are still design documents. Nothing has been released yet, so for now you build it from source.
 
 ## Why
 

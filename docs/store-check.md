@@ -88,7 +88,7 @@ The Android manifest merger is worth highlighting. A library can add a permissio
 
 ## What's built
 
-These rules work today: `apple.account-deletion`, `apple.privacy-policy-link`, `apple.purpose-strings`, `apple.privacy-manifest`, `apple.tracking-transparency`, `apple.export-compliance-key`, `play.target-api-level`, `play.account-deletion`, `play.privacy-policy`, `play.photo-video-permissions`, `manifest.schema` (values in `sailyard.yaml` that Sailyard doesn't understand), `manifest.permission-undeclared`, `manifest.sdk-undeclared`, `manifest.code-disagrees` and `secrets.tracked`.
+These rules work today: `apple.account-deletion`, `apple.privacy-policy-link`, `apple.purpose-strings`, `apple.privacy-manifest`, `apple.tracking-transparency`, `apple.export-compliance-key`, `play.target-api-level`, `play.account-deletion`, `play.privacy-policy`, `play.photo-video-permissions`, `manifest.schema` (values in `sailyard.yaml` that Sailyard doesn't understand), `manifest.permission-undeclared`, `manifest.sdk-undeclared`, `manifest.code-disagrees`, `secrets.tracked` and `project.readable` (fails when Sailyard couldn't read the project's iOS or Android configuration, so a project it can't see never passes by accident).
 
 Limits worth knowing:
 
