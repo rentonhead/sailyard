@@ -1,0 +1,18 @@
+app:
+  name: Lantern
+  framework: swiftui
+  languages: [en]
+
+accounts:
+  sign_in: [apple]
+
+data:
+  - type: favourite_colour
+    purposes: [app_functionality]
+
+permissions:
+  camera:
+    reason:
+      en: Scan the code on a trail marker.
+
+tracking: true

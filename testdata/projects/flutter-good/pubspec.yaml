@@ -1,0 +1,14 @@
+name: tide_notes
+description: Keep notes on the tides.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_sign_in: ^7.0.0
+  sentry_flutter: ^9.0.0
+  sign_in_with_apple: ^7.0.0

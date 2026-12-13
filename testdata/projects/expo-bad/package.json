@@ -1,0 +1,9 @@
+{
+  "name": "tide-notes",
+  "dependencies": {
+    "expo": "~55.0.0",
+    "react-native": "0.83.0",
+    "expo-tracking-transparency": "~6.0.0",
+    "react-native-google-mobile-ads": "15.0.0"
+  }
+}

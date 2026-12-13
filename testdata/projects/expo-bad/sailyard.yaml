@@ -1,0 +1,11 @@
+app:
+  name: Tide Notes
+  framework: react-native
+
+accounts:
+  sign_in: [email]
+
+permissions:
+  camera:
+    reason:
+      en: Photograph a tide table to save it.

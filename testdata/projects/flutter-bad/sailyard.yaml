@@ -1,0 +1,4 @@
+app:
+  name: Tide Notes
+  framework: react-native
+  languages: [en]

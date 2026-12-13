@@ -1,0 +1,24 @@
+app:
+  name: Lantern
+  framework: swiftui
+  ids:
+    ios: com.example.lantern
+  links:
+    privacy_policy: https://example.com/lantern/privacy
+  markets: [TR, US]
+  languages: [en]
+
+accounts:
+  sign_in: []
+
+data:
+  - type: crash_data
+    purposes: [diagnostics]
+    via: sentry
+
+permissions:
+  camera:
+    reason:
+      en: Scan the code on a trail marker to see the route.
+
+tracking: false

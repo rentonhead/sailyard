@@ -1,0 +1,21 @@
+app:
+  name: Tide Notes
+  framework: compose
+  ids:
+    android: com.example.other
+  links:
+    privacy_policy: https://example.com/privacy.pdf
+  languages: [en, tr]
+
+accounts:
+  sign_in: [email]
+  deletion: in_app
+
+permissions:
+  camera:
+    reason:
+      en: Photograph a tide table to save it.
+  photos:
+    reason:
+      en: Pick a video.
+      tr: Bir video seç.

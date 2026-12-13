@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Tide Notes",
+    "ios": {
+      "bundleIdentifier": "com.example.tidenotes"
+    },
+    "android": {
+      "package": "com.example.tidenotes",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "plugins": [
+      "expo-camera",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "targetSdkVersion": 34
+          }
+        }
+      ]
+    ]
+  }
+}

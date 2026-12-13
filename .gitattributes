@@ -1,0 +1,2 @@
+# Test projects are compared line by line, so keep them identical on every OS.
+testdata/** text eol=lf

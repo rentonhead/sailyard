@@ -1,0 +1,25 @@
+app:
+  name: Tide Notes
+  framework: flutter
+  ids:
+    ios: com.example.tideNotes
+    android: com.example.tide_notes
+  links:
+    privacy_policy: https://example.com/tide-notes/privacy
+    account_deletion: https://example.com/tide-notes/delete-account
+  languages: [en]
+
+accounts:
+  sign_in: [email, google, apple]
+  deletion: in_app
+
+data:
+  - type: crash_data
+    purposes: [diagnostics]
+    via: sentry
+
+permissions:
+  photos:
+    reason:
+      en: Attach photos to your tide notes.
+    core_function: true

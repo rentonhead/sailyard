@@ -1,0 +1,6 @@
+name: tide_notes
+dependencies:
+  flutter:
+    sdk: flutter
+  app_tracking_transparency: ^2.0.6
+  firebase_analytics: ^12.0.0

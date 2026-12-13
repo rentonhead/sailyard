@@ -1,0 +1,5 @@
+buildscript {
+    ext {
+        targetSdkVersion = 35
+    }
+}

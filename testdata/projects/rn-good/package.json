@@ -1,0 +1,13 @@
+{
+  "name": "TideNotes",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "19.2.0",
+    "react-native": "0.83.0",
+    "@sentry/react-native": "7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

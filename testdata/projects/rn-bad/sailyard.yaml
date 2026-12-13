@@ -1,0 +1,14 @@
+app:
+  name: Tide Notes
+  framework: react-native
+  links:
+    privacy_policy: https://example.com/tide-notes/privacy
+
+permissions:
+  microphone:
+    reason:
+      en: Record a voice note.
+
+ads:
+  networks: [admob]
+  personalized: false

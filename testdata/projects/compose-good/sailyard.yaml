@@ -1,0 +1,31 @@
+app:
+  name: Tide Notes
+  framework: compose
+  ids:
+    android: com.example.tidenotes
+  links:
+    privacy_policy: https://example.com/tide-notes/privacy
+    account_deletion: https://example.com/tide-notes/delete-account
+  markets: [TR, EU]
+  languages: [en, tr]
+
+accounts:
+  sign_in: [email]
+  deletion: in_app
+
+data:
+  - type: email_address
+    purposes: [account_management]
+  - type: crash_data
+    purposes: [diagnostics]
+    via: sentry
+
+permissions:
+  camera:
+    reason:
+      en: Photograph a tide table to save it.
+      tr: Gelgit tablosunun fotoğrafını çekip kaydet.
+  notifications:
+    reason:
+      en: Get a reminder before high tide.
+      tr: Yüksek gelgitten önce hatırlatma al.

@@ -1,0 +1,18 @@
+app:
+  name: Tide Notes
+  framework: react-native
+  ids:
+    ios: com.example.tidenotes
+    android: com.example.tidenotes
+  links:
+    privacy_policy: https://example.com/tide-notes/privacy
+
+data:
+  - type: crash_data
+    purposes: [diagnostics]
+    via: sentry
+
+permissions:
+  camera:
+    reason:
+      en: Photograph a tide table to save it.

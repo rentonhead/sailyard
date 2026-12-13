@@ -1,0 +1,7 @@
+[versions]
+targetSdk = "36"
+sentry = "8.1.0"
+
+[libraries]
+sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version = "2026.11.00" }

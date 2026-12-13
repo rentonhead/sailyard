@@ -1,0 +1,9 @@
+apply plugin: "com.android.application"
+
+android {
+    namespace "com.tidenotes"
+    defaultConfig {
+        applicationId "com.example.tidenotes"
+        targetSdkVersion rootProject.ext.targetSdkVersion
+    }
+}
