@@ -1,0 +1,30 @@
+name: Bug or doc error
+description: Something is wrong, either in the docs today or in the code later
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: For doc errors, link the file and quote the sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Leave empty for doc errors.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "e.g. 0.1.0 or a commit SHA"
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, framework and version, Xcode / Android Gradle Plugin version if relevant.
