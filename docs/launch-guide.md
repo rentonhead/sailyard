@@ -1,6 +1,6 @@
 # Launch guide
 
-> Every statement on this page was checked against Apple's and Google's own pages on **2026-12-13**, and each section links its sources. Store rules change several times a year. If you find something out of date, please open a PR with the new source.
+> Every store requirement on this page was checked against Apple's and Google's own pages (and the IAB Tech Lab spec for app-ads.txt) on **2026-12-13**, and each section links its sources. The general advice in between is ours. Store rules change several times a year. If you find something out of date, please open a PR with the new source.
 
 This is everything between "the app works on my phone" and "the app is live in both stores". It's written as a guide for people, and it doubles as the spec for `sailyard check --launch`, which prints the checklist at the end of this page with the automated items already filled in.
 

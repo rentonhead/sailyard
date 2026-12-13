@@ -76,4 +76,4 @@ Each item has a check that someone other than its author can run.
 | Agent tools change fast | Instruction file formats and MCP clients keep shifting | Instruction files are generated from one template, with a small adapter for each tool |
 | The SDK catalog is inaccurate | It feeds the privacy policy and the store forms | Every entry must link the vendor's own documentation, and entries are re-checked |
 | Too few maintainers | One person can't review Swift, Kotlin, Dart and TypeScript well | Governance written down from day one, and maintainers recruited by framework |
-| The name | It isn't registered anywhere yet | Reserve the GitHub organisation, the npm scope and a domain before the first release |
+| The name | Someone else could take it on npm, GitHub or as a domain first | Reserve the GitHub organisation, the npm package name and a domain before the first release |
