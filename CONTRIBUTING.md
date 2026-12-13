@@ -58,6 +58,8 @@ Where things are:
 
 **Adding a rule.** Write `rules/<id>.yaml` with the source page and the date you read it, add a function to `internal/check` and register it under the same id, then make the failing test projects break it and update the expected lists in `internal/check/check_test.go`. The passing projects must stay clean.
 
+**Checking generated code.** `go test ./...` skips the compile checks of the UI kit's output by default. `SAILYARD_SWIFT=1` type-checks the SwiftUI files with Xcode's `swiftc`, and `SAILYARD_NODE_MODULES=/path/to/node_modules` type-checks the React Native files with `tsc` (the folder needs `typescript`, `react-native` and `@types/react`). After changing a template, run `go test ./internal/ui/emit -update` and read the diff of the golden files.
+
 **Adding a design language.** Add an entry to `ui/languages.yaml`. The tests build it and check every text and background pair for contrast in light and dark mode. Run `sailyard ui preview` and look at it before you open the PR.
 
 **Adding an icon.** Add a line to `ui/icons.yaml` with the glyph name in every set, and check each name against the set itself. SF Symbols names must exist in iOS 17.

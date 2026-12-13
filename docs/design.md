@@ -108,7 +108,7 @@ sailyard init                 detect the framework and draft sailyard.yaml
 sailyard check                run store-readiness rules (text, JSON or SARIF output)
 sailyard legal build          generate legal documents into ./legal
 sailyard legal forms          answers for App Store privacy details and Play Data safety
-sailyard ui init              add design tokens, a theme, buttons, a tab bar and icons
+sailyard ui init              add design tokens, a theme and starter components
 sailyard ui add <name>        copy a component or screen into the project
 sailyard ui diff              compare copied components with the current upstream version
 sailyard agents               write or refresh AGENTS.md and the other instruction files
