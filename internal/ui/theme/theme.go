@@ -180,6 +180,28 @@ func harmonize(h, accent, lo, hi float64) float64 {
 	return math.Max(lo, math.Min(hi, out))
 }
 
+// apartFrom looks for a step of s near step i that sits apart from the
+// action colour and still works as a fill: it stands out from the page
+// and carries a readable label. Darker steps are tried first, because a
+// deeper red reads as more serious than a paler one. If none works, step
+// i is kept.
+func apartFrom(s color.Scale, i int, action, page color.RGB) color.RGB {
+	cs := s.Colors()
+	for d := 1; d < len(cs); d++ {
+		for _, j := range []int{i + d, i - d} {
+			if j < 0 || j >= len(cs) {
+				continue
+			}
+			c := cs[j]
+			if color.Distance(c, action) >= apart && color.Contrast(c, page) >= 3 &&
+				color.Contrast(onColor(c, s.Step(950)), c) >= 4.5 {
+				return c
+			}
+		}
+	}
+	return cs[i]
+}
+
 // apart is how far, in OKLab, a status fill must sit from the action
 // colour; closer than this and the two buttons read as one.
 const apart = 0.1
@@ -307,17 +329,8 @@ func buildMode(t Theme, dark bool) Mode {
 	for _, s := range []string{"danger", "success", "warning", "info"} {
 		sc := t.Scale(s)
 		c, i := fill(sc, pick(600, 400), page, dark)
-		// Step away from the page while the fill looks like the action
-		// colour. Moving away keeps both contrast checks passing.
-		for color.Distance(c, action) < apart {
-			if dark && i > 0 {
-				i--
-			} else if !dark && i < len(color.Steps)-1 {
-				i++
-			} else {
-				break
-			}
-			c = sc.Colors()[i]
+		if color.Distance(c, action) < apart {
+			c = apartFrom(sc, i, action, page)
 		}
 		add(s, s+".default", c)
 		add("on"+title(s), s+".on", onColor(c, sc.Step(950)))

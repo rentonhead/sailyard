@@ -25,11 +25,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
@@ -82,7 +85,8 @@ enum class AppButtonSize { Small, Medium, Large }
 /**
  * The app's button: five variants in three sizes. The design language
  * decides the shape and how the primary button is drawn (see AppLook).
- * Presses show Material's ripple.
+ * Presses show Material's ripple. Material buttons are never shorter than
+ * 40.dp, so small buttons are at least that tall.
  *
  *     AppButton("Continue", onClick = ::next, fullWidth = true)
  *     AppButton("Not now", onClick = ::close, variant = AppButtonVariant.Ghost)
@@ -152,6 +156,41 @@ fun AppButton(
             Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
+    // A loading button is disabled but keeps its colours, so the spinner
+    // stays visible on it.
+    val container = when {
+        gradient -> Color.Transparent
+        variant == AppButtonVariant.Tonal -> colors.actionSubtle
+        variant == AppButtonVariant.Destructive -> colors.danger
+        else -> colors.action
+    }
+    val filled = if (loading) {
+        ButtonDefaults.buttonColors(containerColor = container, contentColor = fg, disabledContainerColor = container, disabledContentColor = fg)
+    } else {
+        ButtonDefaults.buttonColors(containerColor = container, contentColor = fg)
+    }
+    // Material reserves 48.dp around a smaller button, and the gradient and
+    // shadow above would be drawn on that larger box. Turning the reserve
+    // off keeps them on the button; touches are still caught 48.dp wide,
+    // because the system widens small touch targets on its own.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        AppButtonBody(variant, onClick, base, active, loading, fg, filled, padding, content)
+    }
+}
+
+@Composable
+private fun AppButtonBody(
+    variant: AppButtonVariant,
+    onClick: () -> Unit,
+    base: Modifier,
+    active: Boolean,
+    loading: Boolean,
+    fg: Color,
+    filled: ButtonColors,
+    padding: PaddingValues,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colors = AppTheme.colors
     when (variant) {
         AppButtonVariant.Outline -> OutlinedButton(
             onClick = onClick,
@@ -159,7 +198,11 @@ fun AppButton(
             enabled = active,
             shape = AppButtonShape,
             border = BorderStroke(1.dp, colors.borderStrong),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = fg),
+            colors = if (loading) {
+                ButtonDefaults.outlinedButtonColors(contentColor = fg, disabledContentColor = fg)
+            } else {
+                ButtonDefaults.outlinedButtonColors(contentColor = fg)
+            },
             contentPadding = padding,
             content = content,
         )
@@ -168,7 +211,11 @@ fun AppButton(
             modifier = base,
             enabled = active,
             shape = AppButtonShape,
-            colors = ButtonDefaults.textButtonColors(contentColor = fg),
+            colors = if (loading) {
+                ButtonDefaults.textButtonColors(contentColor = fg, disabledContentColor = fg)
+            } else {
+                ButtonDefaults.textButtonColors(contentColor = fg)
+            },
             contentPadding = padding,
             content = content,
         )
@@ -177,16 +224,8 @@ fun AppButton(
             modifier = base,
             enabled = active,
             shape = AppButtonShape,
-            colors = ButtonDefaults.buttonColors(
-                // A gradient is drawn behind a see-through button.
-                containerColor = when {
-                    gradient -> Color.Transparent
-                    variant == AppButtonVariant.Tonal -> colors.actionSubtle
-                    variant == AppButtonVariant.Destructive -> colors.danger
-                    else -> colors.action
-                },
-                contentColor = fg,
-            ),
+            // A gradient is drawn behind a see-through button.
+            colors = filled,
             contentPadding = padding,
             content = content,
         )

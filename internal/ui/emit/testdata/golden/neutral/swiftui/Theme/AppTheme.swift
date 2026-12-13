@@ -37,7 +37,7 @@ enum AppColor {
     static let onWarning = Color(light: 0xffffff, dark: 0x300a00)
     static let warningSubtle = Color(light: 0xfeead9, dark: 0x4f1900)
     static let onWarningSubtle = Color(light: 0x712b00, dark: 0xfad4b5)
-    static let info = Color(light: 0x00628e, dark: 0xbbe3fa)
+    static let info = Color(light: 0x00628e, dark: 0x299ad1)
     static let onInfo = Color(light: 0xffffff, dark: 0x001a2e)
     static let infoSubtle = Color(light: 0xddf2fd, dark: 0x00304c)
     static let onInfoSubtle = Color(light: 0x00496e, dark: 0xbbe3fa)

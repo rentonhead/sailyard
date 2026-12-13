@@ -40,7 +40,7 @@ The secondary colour keeps the accent's hue with much less chroma, for quiet fil
 
 Danger, success, warning and info each have a hue band: danger stays between 18° and 40° so it always reads as red. Inside its band, each status colour turns towards the accent by half the difference, at most 15°, the way [Material's `Blend.harmonize`](https://github.com/material-foundation/material-color-utilities) does. A green next to a purple brand turns slightly cooler, and the screen looks like one palette.
 
-When the accent already sits within 25° of a status hue, the status colour turns away instead. A red brand's Save and Delete buttons would otherwise look the same. As a last check, the danger fill must be at least 0.1 apart from the action colour in OKLab. If it isn't, it moves to a darker step (a lighter one in dark mode).
+When the accent already sits within 25° of a status hue, the status colour turns away instead. A red brand's Save and Delete buttons would otherwise look the same. As a last check, the danger fill must be at least 0.1 apart from the action colour in OKLab. If it isn't, it moves to the nearest step that is, as long as that step still stands out from the page and carries a readable label. Darker steps are tried first, because a deeper red reads as more serious than a paler one.
 
 ## Dark mode
 

@@ -101,10 +101,14 @@ class AppButton extends StatelessWidget {
     return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
   }
 
+  // A loading button is disabled but keeps its colours, so the spinner
+  // stays visible on it.
   ButtonStyle _style(AppColors colors) => switch (variant) {
         AppButtonVariant.primary => FilledButton.styleFrom(
             backgroundColor: colors.action,
             foregroundColor: colors.onAction,
+            disabledBackgroundColor: loading ? colors.action : null,
+            disabledForegroundColor: loading ? colors.onAction : null,
             elevation: AppLook.primaryButton == AppPrimaryButton.raised ? 3 : 0,
             shadowColor: colors.action,
             backgroundBuilder: AppLook.primaryButton == AppPrimaryButton.gradient ? _gradient(colors) : null,
@@ -112,15 +116,23 @@ class AppButton extends StatelessWidget {
         AppButtonVariant.tonal => FilledButton.styleFrom(
             backgroundColor: colors.actionSubtle,
             foregroundColor: colors.onActionSubtle,
+            disabledBackgroundColor: loading ? colors.actionSubtle : null,
+            disabledForegroundColor: loading ? colors.onActionSubtle : null,
           ),
         AppButtonVariant.outline => OutlinedButton.styleFrom(
             foregroundColor: colors.text,
+            disabledForegroundColor: loading ? colors.text : null,
             side: BorderSide(color: colors.borderStrong),
           ),
-        AppButtonVariant.ghost => TextButton.styleFrom(foregroundColor: colors.link),
+        AppButtonVariant.ghost => TextButton.styleFrom(
+            foregroundColor: colors.link,
+            disabledForegroundColor: loading ? colors.link : null,
+          ),
         AppButtonVariant.destructive => FilledButton.styleFrom(
             backgroundColor: colors.danger,
             foregroundColor: colors.onDanger,
+            disabledBackgroundColor: loading ? colors.danger : null,
+            disabledForegroundColor: loading ? colors.onDanger : null,
           ),
       };
 

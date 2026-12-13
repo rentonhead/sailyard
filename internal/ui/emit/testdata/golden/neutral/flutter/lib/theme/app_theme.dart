@@ -145,7 +145,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onWarning: Color(0xFF300A00),
     warningSubtle: Color(0xFF4F1900),
     onWarningSubtle: Color(0xFFFAD4B5),
-    info: Color(0xFFBBE3FA),
+    info: Color(0xFF299AD1),
     onInfo: Color(0xFF001A2E),
     infoSubtle: Color(0xFF00304C),
     onInfoSubtle: Color(0xFFBBE3FA),

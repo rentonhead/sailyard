@@ -71,7 +71,7 @@ export const dark: Colors = {
   onWarning: '#300a00',
   warningSubtle: '#4f1900',
   onWarningSubtle: '#fad4b5',
-  info: '#bbe3fa',
+  info: '#299ad1',
   onInfo: '#001a2e',
   infoSubtle: '#00304c',
   onInfoSubtle: '#bbe3fa',
