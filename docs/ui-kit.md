@@ -17,7 +17,7 @@ What's in it:
 
 ## Design languages
 
-A design language is a whole look, not just a colour. Each one sets the accent colour, how warm or cool the greys are, the fonts, the type weights, the corner radii, how tall controls are, whether cards use shadows or borders, and how heavy the icons are. An app picks one in `sailyard.yaml` and can swap in its brand colour:
+A design language is a whole look, not just a colour. Each one sets the accent colour, how warm or cool the greys are, which colour harmony the palette follows, the fonts, the type weights, the corner radii, how tall controls are, how buttons and text fields are drawn, whether cards use shadows or borders, and how heavy the icons are. An app picks one in `sailyard.yaml` and can swap in its brand colour:
 
 ```yaml
 ui:
@@ -25,19 +25,21 @@ ui:
   accent: "#cf432c"
 ```
 
-| Language | Feels | Fonts | Corners | Depth |
-| --- | --- | --- | --- | --- |
-| Neutral | clean and quiet, gets out of the way | Inter | medium | hairline borders and a light shadow |
-| Modern | soft shadows, larger corners, confident headings | Plus Jakarta Sans, Inter | large | shadows |
-| Friendly | round, warm and roomy, pill buttons | Nunito, Figtree | very round | shadows |
-| Editorial | serif headings on paper-coloured backgrounds | Lora, Source Sans 3 | small | borders |
-| Technical | dense, precise, squared off | IBM Plex Sans, JetBrains Mono | very small | borders |
+| Language | Feels | Fonts | Corners | Main button | Fields | Depth |
+| --- | --- | --- | --- | --- | --- | --- |
+| Neutral | clean and quiet, gets out of the way | Inter | medium | solid, darkens when pressed | filled | hairline borders and a light shadow |
+| Modern | soft shadows, larger corners, confident headings | Plus Jakarta Sans, Inter | large | gradient of two neighbouring hues, shrinks slightly | filled | shadows |
+| Friendly | round, warm and roomy | Nunito, Figtree | very round | pill-shaped on a soft shadow of its own colour, shrinks slightly | filled | shadows |
+| Editorial | serif headings on paper-coloured backgrounds | Lora, Source Sans 3 | small | solid, fades | underlined | borders |
+| Technical | dense, precise, squared off | IBM Plex Sans, JetBrains Mono | very small | solid, darkens | outlined | borders |
+
+Every language has the same five button variants, so code written for one works with all of them: **primary** for the one main action on a screen, **tonal** (a light fill of the accent) and **outline** for second actions, **ghost** for the least important ones, and **destructive**. Each comes in three sizes. The press feedback applies where the platform leaves it to the app; Android and Flutter keep Material's ripple, and Flutter on iOS darkens.
 
 The languages live in [`ui/languages.yaml`](../ui/languages.yaml). `sailyard ui languages` lists them and `sailyard ui preview > preview.html` shows each one on a phone screen in light and dark mode.
 
-**Colour scales.** From one accent colour the generator builds eleven steps (50 to 950) in OKLCH, a colour space where equal lightness looks equally light whatever the hue. The accent keeps its exact value in the step closest to its lightness. Next to it come a grey scale tinted by the language, a quieter secondary scale, a tertiary scale, and scales for danger, success, warning and info. Colours outside the sRGB gamut lose saturation until they fit, rather than being clipped.
+**Colour scales.** From one accent colour the generator builds eleven steps (50 to 950) in OKLCH, a colour space where equal lightness looks equally light whatever the hue. The accent keeps its exact value in the step closest to its lightness, and the hue turns slightly along the scale the way hand-tuned palettes do, so dark yellows go amber rather than olive. Next to it come a grey scale tinted by the language, a quieter secondary scale, a tertiary scale placed by the language's colour harmony, and scales for danger, success, warning and info that lean towards the accent without losing their meaning. Dark mode uses a muted accent. [How the colours are built](color.md) explains each rule and where it comes from.
 
-**Contrast is checked, not hoped for.** Every text and background pair the components use is tested in light and dark mode: body text at 7:1 against the page, other text at 4.5:1, and buttons, borders of fields and focus rings at 3:1 (WCAG 2.2). The test runs for every language and for 300 random accent colours. If an accent is too light to carry white text, the button uses dark text; if it doesn't stand out from the page, the button moves to a darker step of the same scale.
+**Contrast is checked, not hoped for.** Every text and background pair the components use is tested in light and dark mode: body text at 7:1 against the page, other text at 4.5:1, and buttons, borders of fields and focus rings at 3:1 (WCAG 2.2). The test runs for every language and for 300 random accent colours. If an accent is too light to carry white text, the button uses dark text; if neither reaches 4.5:1, or the button doesn't stand out from the page, it moves to a darker step of the same scale.
 
 ## Copied into your project, not installed
 
@@ -257,20 +259,21 @@ Each recipe has to meet the per-framework budget described in [design.md](design
 
 | Framework | Files | What's in them | Checked by |
 | --- | --- | --- | --- |
-| SwiftUI | `Theme/AppTheme.swift`, `AppButtonStyle.swift`, `AppIcon.swift` in the app's source folder | colours that follow light and dark mode, the type scale with Dynamic Type, spacing, corners, `.appCard()`, button styles (`.appPrimary`, `.appSecondary`, `.appGhost`, `.appDestructive`), `.appChrome()` to tint the system tab bar, and the icon map as SF Symbols | type-checked with `swiftc` against the iOS 17 SDK |
-| React Native | `theme/tokens.ts`, `theme/index.ts`, `components/Button.tsx`, `components/TabBar.tsx` (under `src/` if there is one) | `useTheme()`, a `Button` with four variants and a loading state, and a `TabBar` with badges and accessibility roles | type-checked with `tsc --strict` against React Native 0.86 |
-| Flutter | `lib/theme/app_theme.dart`, `app_button.dart`, `app_icons.dart` | `ThemeData` for light and dark with every `ColorScheme` role set, a `ThemeExtension` with the rest of the colours, themed buttons, cards and `NavigationBar`, `AppButton`, and the icon map as Material icons | **not compiled yet**: every API name was checked against Flutter's source |
-| Compose | `ui/theme/AppTheme.kt`, `AppComponents.kt` in the app's package | `AppTheme { }` with every `ColorScheme` role, `Typography` and `Shapes`, `AppTheme.colors`, `AppButton` and `AppTabBar` | **not compiled yet**: every API name was checked against the Material 3 API file; needs material3 1.4 or later |
+| SwiftUI | `Theme/AppTheme.swift`, `AppButtonStyle.swift`, `AppComponents.swift`, `AppIcon.swift` in the app's source folder | colours that follow light and dark mode, the type scale with Dynamic Type, spacing, corners, `AppLook`, `.appCard()`, `AppButtonStyle` (`.appPrimary`, `.appTonal`, `.appOutline`, `.appGhost`, `.appDestructive`, three sizes, Reduce Motion respected), `AppTextField`, `AppListRow`, `AppTag`, `.appChrome()` to tint the system tab bar, and the icon map as SF Symbols | type-checked with `swiftc` against the iOS 17 SDK |
+| React Native | `theme/tokens.ts`, `theme/index.ts`, and `Button`, `TextField`, `Card`, `ListRow`, `Tag` and `TabBar` in `components/` (under `src/` if there is one) | `useTheme()`, `look`, `useReduceMotion()`, a `Button` with five variants, three sizes and a loading state, a labelled `TextField` with help and error lines, and a `TabBar` with badges and accessibility roles. Gradients and coloured shadows need the New Architecture; elsewhere the button is one colour | type-checked with `tsc --strict` against React Native 0.86 |
+| Flutter | `lib/theme/app_theme.dart`, `app_button.dart`, `app_components.dart`, `app_icons.dart` | `ThemeData` for light and dark with every `ColorScheme` role set, a `ThemeExtension` with the rest of the colours, `AppLook`, themed buttons, fields, list tiles, cards and `NavigationBar`, `AppButton`, `AppTextField`, `AppListRow`, `AppTag`, and the icon map as Material icons | **not compiled yet**: every API name was checked against Flutter's source |
+| Compose | `ui/theme/AppTheme.kt`, `AppComponents.kt` in the app's package | `AppTheme { }` with every `ColorScheme` role, `Typography` and `Shapes`, `AppTheme.colors`, `AppLook`, `AppButton`, `AppTextField`, `AppCard`, `AppListRow`, `AppTag` and `AppTabBar` | **not compiled yet**: every API name was checked against the Material 3 API file; needs material3 1.4 or later |
 | All | `ui/tokens/*.json` | the same values as design tokens in the DTCG 2025.10 format, with a resolver for light and dark | parsed in tests |
 
-On iOS, the tab bar stays the system's own and the theme only tints it. That keeps its platform look, its accessibility and its iPad behaviour. In Flutter and Compose, Material's own buttons and navigation bar are themed, and the `App…` wrappers add what Material doesn't have, such as the destructive style.
+On iOS, the tab bar stays the system's own and the theme only tints it. That keeps its platform look, its accessibility and its iPad behaviour. In Flutter and Compose, Material's own buttons, fields and navigation bar are themed, and the `App…` wrappers add what Material doesn't have, such as the tonal and destructive styles and gradients. Each framework's theme file has an `AppLook` with the language's choices (main button, field style, depth); change a value there to restyle every component that reads it.
 
 **Icons.** [`ui/icons.yaml`](../ui/icons.yaml) maps 82 meanings (settings, delete, share, …) to SF Symbols, Material Symbols, Flutter's `Icons`, Phosphor and Lucide. Every name was checked against the set itself on 2026-12-14, and every SF Symbol exists in iOS 17. SwiftUI and Flutter get the map as code, because their icons come with the platform. React Native and Compose need icon files in the app, so `sailyard ui icons add` comes next for them.
 
 **Not done yet:**
 
 - Fonts: themes use the system font until the language's fonts are added by hand. `sailyard ui fonts add` will download, subset and wire them in.
-- The other components (`TextField`, `Card` and `ListRow` for every framework, sheets, dialogs and the rest) and the screens.
+- `SwitchRow`, sheets, dialogs, toasts, avatars, empty states, skeletons, and the screens.
+- A `Card` component for SwiftUI and Flutter beyond `.appCard()` and the themed `Card`.
 - Compiling the Flutter and Compose output in tests.
 
 ## How we'll know it works
