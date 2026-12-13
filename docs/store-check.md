@@ -1,6 +1,6 @@
 # Store check
 
-> Status: **proposal**. The rules below were checked against Apple's and Google's own pages on 2026-12-13. They'll go out of date. Each rule records its source so it can be checked again.
+> Status: **partly built**. The rules below were checked against Apple's and Google's own pages on 2026-12-13. They'll go out of date. Each rule records its source so it can be checked again. Which rules exist so far is listed [below](#whats-built).
 
 `sailyard check` looks for the problems that most often get an app rejected or pulled from a store, and reports them before you submit. It reads `sailyard.yaml` and the native project files, then compares the two.
 
@@ -14,17 +14,17 @@ Each rule is a file in `rules/` with a fixed shape:
 id: apple.account-deletion
 platforms: [ios]
 severity: error                       # error | warning | info
-title: Apps that let users create an account must let them delete it in the app
+title: Apps that let people create an account must let them delete it inside the app
 source:
+  title: App Store Review Guidelines
   url: https://developer.apple.com/app-store/review/guidelines/
   section: "5.1.1(v)"
-  checked: 2026-12-13
-applies_when: manifest.accounts.sign_in is not empty
-check: manifest.accounts.deletion == "in_app" and project has a deletion entry point
-fix:
-  explain: Add an in-app way to delete the account and its data.
-  command: sailyard ui add delete-account-screen
+  checked: "2026-12-13"
+fix: Add a way to delete the account and its data inside the app, then set accounts.deletion to in_app.
+note: Sailyard reads this from sailyard.yaml. It can't yet see whether the screen exists.
 ```
+
+The file says what the rule is about and where it comes from, so it can be reviewed and re-checked without reading any Go. The check itself is a Go function in `internal/check`, registered under the rule's id. A test fails if a rule has metadata but no function, or the other way round.
 
 Every rule needs:
 
@@ -32,7 +32,7 @@ Every rule needs:
 - a test project that passes and one that fails, for every framework it applies to
 - a fix written as something you can do, not just a description of the problem
 
-A rule whose `checked` date is more than six months old shows up as stale in `sailyard check --rules`, and a scheduled CI job opens an issue for it.
+A rule whose `checked` date is more than six months old shows up as stale in `sailyard check --rules`. A scheduled CI job that opens an issue for it is planned.
 
 ## First rules
 
@@ -78,13 +78,24 @@ These are the rules planned for v0.1, all checked against their sources on 2026-
 
 | | Permissions and plist keys | Dependencies |
 | --- | --- | --- |
-| **Expo** | the resolved config from `npx expo config --json` (because `app.config.js` is code), plus config plugins | `package.json`, lockfile |
+| **Expo** | `app.json`, including the permission options of Expo's own config plugins, or the native folders when they exist. `app.config.js` and `.ts` are code and aren't run. Resolving them with `npx expo config --json` is planned, as an opt-in, because it runs project code | `package.json` |
 | **React Native (bare)** | `ios/*/Info.plist`, `android/app/src/main/AndroidManifest.xml` | `package.json`, lockfile, `Podfile.lock` |
 | **Flutter** | `ios/Runner/Info.plist`, `android/app/src/main/AndroidManifest.xml` | `pubspec.lock`, `Podfile.lock` |
 | **SwiftUI** | `Info.plist`, or `INFOPLIST_KEY_*` build settings in `project.pbxproj` when Xcode generates the plist | `Package.resolved`, `Podfile.lock` |
 | **Compose** | `AndroidManifest.xml`, and the merged manifest when there's a build, since libraries can add permissions of their own | Gradle files, `libs.versions.toml` |
 
 The Android manifest merger is worth highlighting. A library can add a permission your own `AndroidManifest.xml` never mentions. When a build output exists, the check reads the merged manifest. When it doesn't, the report says so.
+
+## What's built
+
+These rules work today: `apple.account-deletion`, `apple.privacy-policy-link`, `apple.purpose-strings`, `apple.privacy-manifest`, `apple.tracking-transparency`, `apple.export-compliance-key`, `play.target-api-level`, `play.account-deletion`, `play.privacy-policy`, `play.photo-video-permissions`, `manifest.schema` (values in `sailyard.yaml` that Sailyard doesn't understand), `manifest.permission-undeclared`, `manifest.sdk-undeclared`, `manifest.code-disagrees` and `secrets.tracked`.
+
+Limits worth knowing:
+
+- Account deletion and the in-app privacy policy link are read from `sailyard.yaml`. The check can't see the screens yet.
+- Usage descriptions are checked in the base language only.
+- The privacy manifest check looks for the file. It doesn't yet look at which required reason APIs the code calls.
+- The SDK catalog says what an SDK is (analytics, ads, sign-in…), not yet what data it collects.
 
 ## Output
 

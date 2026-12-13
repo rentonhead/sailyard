@@ -1,6 +1,6 @@
 # Contributing to Sailyard
 
-Thanks for taking a look. Sailyard is still at the design stage, so contributing here doesn't look like it will in a year. There's no code to fix yet. What we need right now is people telling us where the design is wrong.
+Thanks for taking a look. Sailyard is at an early stage. The store check works, and most of the rest is still design, so the most useful help right now is telling us where the design is wrong, and adding rules and SDKs.
 
 ## What helps most right now
 
@@ -29,9 +29,36 @@ How it works:
 
 A week of arguing in an issue is cheaper than a month spent undoing code.
 
-## When code starts landing
+## Working on the code
 
-This section will grow as the code does. The rules we plan to follow:
+You need [Go](https://go.dev/dl/) 1.26 or newer and nothing else.
+
+```
+go build ./...
+go test ./...
+gofmt -l .        # should print nothing
+go vet ./...
+```
+
+`SAILYARD_PERF=1 go test -run TestPerformance ./cmd/sailyard` checks the startup and check-time targets.
+
+Where things are:
+
+| Path | What |
+| --- | --- |
+| `cmd/sailyard` | the CLI |
+| `internal/detect` | reads the project: framework, app IDs, permissions, SDKs |
+| `internal/manifest` | parses and validates `sailyard.yaml`, and writes the first draft |
+| `internal/check` | the rules' logic and the text, JSON and SARIF output |
+| `rules/` | one YAML file per rule: title, severity, source and fix |
+| `sdk-catalog/sdks.yaml` | the SDKs Sailyard recognises |
+| `testdata/projects` | small hand-written projects, a passing and a failing one per framework |
+
+**Adding a rule.** Write `rules/<id>.yaml` with the source page and the date you read it, add a function to `internal/check` and register it under the same id, then make the failing test projects break it and update the expected lists in `internal/check/check_test.go`. The passing projects must stay clean.
+
+**Adding an SDK.** Add an entry to `sdk-catalog/sdks.yaml` with its package names. If you add what data it collects, link the vendor's page for every claim.
+
+Rules we follow:
 
 - The CLI and MCP server are written in Go. UI recipes are written in each framework's own language and built with its own tooling.
 - Any change that adds behaviour comes with tests. A UI recipe comes with light and dark screenshots for every framework it supports.

@@ -5,7 +5,7 @@
 Sailyard is an open-source toolkit for the parts of mobile app development that AI coding agents usually get wrong: consistent UI, privacy policies and store forms, store review rules, and the release process. It's meant to work the same way whether the app is written in React Native, Flutter, SwiftUI or Jetpack Compose.
 
 > [!IMPORTANT]
-> **There's no working code yet.** The project is at the design stage. This repository holds the proposals we want to argue about before the first line of the tool is written. If you came looking for something to install, check back later. Or better, help shape it.
+> **Early days.** The first piece works: `sailyard init` and `sailyard check` read React Native (including Expo), Flutter, SwiftUI and Jetpack Compose projects and run 15 checks. The UI kit, the legal documents, releasing and the MCP server are still design documents. Nothing has been released yet, so for now you build it from source.
 
 ## Why
 
@@ -34,7 +34,43 @@ Everything else reads from that file:
 
 AI agents reach all of this through an MCP server (`sailyard mcp`) or by running the CLI. Agents can read anything and edit the manifest, the legal files and the UI code. They can't upload builds or change store settings. Those actions need a person.
 
-The CLI will be written in Go and ship as a single binary, because agents call it constantly and every millisecond of startup is paid again and again. See [docs/design.md](docs/design.md#performance).
+The CLI is written in Go and ships as a single binary, because agents call it constantly and every millisecond of startup is paid again and again. On a laptop it starts in about 10 ms and checks a project in well under a second. See [docs/design.md](docs/design.md#performance).
+
+## Try it
+
+You need [Go](https://go.dev/dl/) 1.26 or newer.
+
+```
+git clone https://github.com/rentonhead/sailyard
+cd sailyard
+go build -o sailyard ./cmd/sailyard
+
+./sailyard init path/to/your/app     # drafts sailyard.yaml from the project
+./sailyard check path/to/your/app    # runs the checks
+```
+
+`init` never overwrites an existing `sailyard.yaml`. It fills in what it can find (app IDs, permissions and their texts, known SDKs) and leaves the rest empty for you, so the first `check` points at what's missing. Part of a run on a React Native project:
+
+```
+error play.target-api-level
+  targetSdk is 35. Google Play needs 36 or higher.
+  at android/build.gradle:3
+  Fix: Set targetSdk to 36 or higher and test the app against the behaviour changes of each Android version in between.
+  Target API level requirements for Google Play apps, https://support.google.com/googleplay/android-developer/answer/11926878 (checked 2026-12-13)
+
+warning manifest.sdk-undeclared
+  Mixpanel, from mixpanel-react-native, collects data, but no data entry has via: mixpanel.
+  at package.json
+  Fix: Record what the SDK does in sailyard.yaml, so the privacy policy and store forms include it.
+```
+
+Other useful commands:
+
+- `sailyard check --format json` for scripts and agents, `--format sarif` for GitHub code scanning. The exit code is 1 when there are errors.
+- `sailyard check --rules` lists every rule with the Apple or Google page it's based on and the date that page was last checked.
+- `sailyard doctor` shows what Sailyard found in a project, which helps when a result looks wrong.
+
+In a monorepo, point it at the app's folder. If you point it at the root, it lists the folders that look like apps.
 
 ## Frameworks
 

@@ -1,6 +1,6 @@
 # Design
 
-> Status: **proposal**. None of this is built yet. The questions we haven't answered are at the end. Comments are welcome in Discussions or as PRs to this file.
+> Status: **proposal, partly built**. Project detection, `sailyard.yaml` parsing and the store check work today (`sailyard init`, `check` and `doctor`). Everything else on this page is still a plan. The questions we haven't answered are at the end. Comments are welcome in Discussions or as PRs to this file.
 
 ## The problem
 
@@ -31,6 +31,10 @@ app:
     name: Example Studio Ltd.
     country: TR
     privacy_contact: privacy@example.com
+  links:
+    website: https://example.com
+    privacy_policy: https://example.com/privacy
+    account_deletion: https://example.com/delete-account
   markets: [TR, EU, US]
   languages: [tr, en]
   audience:
@@ -81,7 +85,7 @@ You won't have to write the file by hand. `sailyard init` reads the project and 
 | Store check | Catches the common causes of App Store and Google Play rejections before you submit | [store-check.md](store-check.md) |
 | Release | Builds, signs, numbers and uploads, using each framework's own tools | [release.md](release.md) |
 
-Next to these sits the [launch guide](launch-guide.md), which covers what can't be automated: developer accounts, testing tracks, store forms, ads and consent, and rollout. `sailyard check --launch` turns it into a checklist for the project.
+Next to these sits the [launch guide](launch-guide.md), which covers what can't be automated: developer accounts, testing tracks, store forms, ads and consent, and rollout. `sailyard check --launch` will turn it into a checklist for the project.
 
 The parts are tied together through the manifest. Some examples:
 
@@ -96,7 +100,7 @@ There are two ways in: a CLI for people and CI, and an MCP server for AI agents.
 ### CLI
 
 ```
-sailyard init                 detect the framework, draft sailyard.yaml, write agent instruction files
+sailyard init                 detect the framework and draft sailyard.yaml
 sailyard check                run store-readiness rules (text, JSON or SARIF output)
 sailyard legal build          generate legal documents into ./legal
 sailyard legal forms          answers for App Store privacy details and Play Data safety
@@ -109,6 +113,8 @@ sailyard release ios|android  build, sign and upload
 sailyard doctor               check the local toolchain
 sailyard mcp                  start the MCP server (stdio)
 ```
+
+Today `init`, `check` and `doctor` work. The rest are planned.
 
 The CLI is written in Go and ships as a single binary with no runtime to install: through Homebrew, as a direct download, and through npm (as platform-specific binaries, the way esbuild is distributed), so `npx sailyard` also works. See [Performance](#performance) for why.
 
@@ -126,7 +132,7 @@ AI agents will be calling Sailyard, so the line has to be clear:
 - Agents **cannot** upload builds, submit for review, or change anything in App Store Connect or Google Play through MCP. Those commands exist only in the CLI, and when it's run interactively it asks for confirmation.
 - Store credentials and signing keys never go through the MCP server and never appear in its output. The CLI reads them from environment variables or the system keychain at the moment it needs them (see [release.md](release.md#credentials)).
 
-## What's in this repository (once there's code)
+## What's in this repository
 
 ```
 cmd/sailyard              the CLI and MCP server (Go)
@@ -140,6 +146,7 @@ ui/tokens                 design tokens and the generators for each platform
 ui/react-native  ui/flutter  ui/swiftui  ui/compose
 agents/                   templates for AGENTS.md and the pointers other agent tools need
 examples/                 one sample app per framework, created with each framework's own generator
+testdata/projects/        small hand-written projects, a passing and a failing one per framework, for tests
 docs/
 ```
 

@@ -2,7 +2,7 @@
 
 > Every store requirement on this page was checked against Apple's and Google's own pages (and the IAB Tech Lab spec for app-ads.txt) on **2026-12-13**, and each section links its sources. The general advice in between is ours. Store rules change several times a year. If you find something out of date, please open a PR with the new source.
 
-This is everything between "the app works on my phone" and "the app is live in both stores". It's written as a guide for people, and it doubles as the spec for `sailyard check --launch`, which prints the checklist at the end of this page with the automated items already filled in.
+This is everything between "the app works on my phone" and "the app is live in both stores". It's written as a guide for people, and it doubles as the spec for `sailyard check --launch`, which will print the checklist at the end of this page with the automated items already filled in.
 
 The order matters. Some steps take days or weeks and block everything after them, so start those first.
 
@@ -99,7 +99,7 @@ Under *Monitor and improve › Policy and programs › App content*. The declara
 
 Sources: [Play Console help](https://support.google.com/googleplay/android-developer/answer/9859455), [policy declarations](https://developers.google.com/android-publisher/app-store-review/policy-declarations), [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), [Families](https://support.google.com/googleplay/android-developer/answer/9893335)
 
-`sailyard check --launch` prints the answers it can work out from the manifest. Whether the app has ads, for instance, follows from the manifest's `ads` section and the SDKs it found.
+`sailyard check --launch` will print the answers it can work out from the manifest. Whether the app has ads, for instance, follows from the manifest's `ads` section and the SDKs it found.
 
 ## 6. Ads inside your app
 
