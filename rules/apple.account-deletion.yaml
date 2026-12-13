@@ -1,0 +1,11 @@
+id: apple.account-deletion
+platforms: [ios]
+severity: error
+title: Apps that let people create an account must let them delete it inside the app
+source:
+  title: App Store Review Guidelines
+  url: https://developer.apple.com/app-store/review/guidelines/
+  section: "5.1.1(v)"
+  checked: "2026-12-13"
+fix: Add a way to delete the account and its data inside the app, then set accounts.deletion to in_app.
+note: Sailyard reads this from sailyard.yaml. It can't yet see whether the screen exists.

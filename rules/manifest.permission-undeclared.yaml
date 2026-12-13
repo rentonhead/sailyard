@@ -1,0 +1,4 @@
+id: manifest.permission-undeclared
+severity: warning
+title: Every permission the app asks for is in sailyard.yaml, with a reason in each language
+fix: Add the permission under permissions in sailyard.yaml with a reason for each of the app's languages. The same text feeds the usage description, the permission screen and the privacy policy.

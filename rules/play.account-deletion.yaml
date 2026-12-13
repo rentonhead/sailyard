@@ -1,0 +1,11 @@
+id: play.account-deletion
+platforms: [android]
+severity: error
+title: Apps with accounts need in-app deletion and a web page where people can ask for deletion
+source:
+  title: Understanding Google Play's app account deletion requirements
+  url: https://support.google.com/googleplay/android-developer/answer/13327111
+  section: ""
+  checked: "2026-12-13"
+fix: Offer account deletion inside the app, publish a web page where people can ask for it without the app, and record both in sailyard.yaml.
+note: Sailyard reads this from sailyard.yaml. It can't yet see whether the screen exists.

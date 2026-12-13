@@ -1,0 +1,10 @@
+id: play.target-api-level
+platforms: [android]
+severity: error
+title: New apps and updates must target Android 16 (API level 36) or higher
+source:
+  title: Target API level requirements for Google Play apps
+  url: https://support.google.com/googleplay/android-developer/answer/11926878
+  section: ""
+  checked: "2026-12-13"
+fix: Set targetSdk to 36 or higher and test the app against the behaviour changes of each Android version in between.

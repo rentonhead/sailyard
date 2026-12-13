@@ -1,0 +1,10 @@
+id: apple.privacy-policy-link
+platforms: [ios]
+severity: error
+title: Every app needs a privacy policy link, in App Store Connect and inside the app
+source:
+  title: App Store Review Guidelines
+  url: https://developer.apple.com/app-store/review/guidelines/
+  section: "5.1.1(i)"
+  checked: "2026-12-13"
+fix: Publish a privacy policy, set app.links.privacy_policy to its address, and link to it from the app's settings.

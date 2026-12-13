@@ -1,0 +1,10 @@
+id: apple.export-compliance-key
+platforms: [ios]
+severity: info
+title: Set ITSAppUsesNonExemptEncryption so App Store Connect stops asking about encryption on every upload
+source:
+  title: ITSAppUsesNonExemptEncryption
+  url: https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption
+  section: ""
+  checked: "2026-12-13"
+fix: Add ITSAppUsesNonExemptEncryption to Info.plist. Most apps that only use HTTPS and the system's encryption set it to false, but check Apple's page for your case.

@@ -1,0 +1,11 @@
+id: apple.purpose-strings
+platforms: [ios]
+severity: error
+title: Every protected resource the app uses needs a usage description in Info.plist
+source:
+  title: Requesting access to protected resources
+  url: https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources
+  section: ""
+  checked: "2026-12-13"
+fix: Add the usage description key with a sentence that says what the app does with the access.
+note: This version checks the base language only, not translations.

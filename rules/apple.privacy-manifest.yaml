@@ -1,0 +1,11 @@
+id: apple.privacy-manifest
+platforms: [ios]
+severity: warning
+title: Apps that use required reason APIs need a privacy manifest that declares why
+source:
+  title: Privacy manifest files
+  url: https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
+  section: ""
+  checked: "2026-12-13"
+fix: Add a PrivacyInfo.xcprivacy file to the app target and declare an approved reason for each required reason API the app's own code uses, such as UserDefaults or file timestamps.
+note: Sailyard checks that the file exists. It doesn't yet check which APIs the code calls.

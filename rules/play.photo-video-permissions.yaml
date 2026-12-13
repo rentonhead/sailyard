@@ -1,0 +1,10 @@
+id: play.photo-video-permissions
+platforms: [android]
+severity: warning
+title: Broad photo and video access is only allowed when it's the app's core function
+source:
+  title: Photo and video permissions policy
+  url: https://support.google.com/googleplay/android-developer/answer/14115180
+  section: ""
+  checked: "2026-12-13"
+fix: Use the Android photo picker, which needs no permission. If broad access really is the app's core function, set core_function true for the permission in sailyard.yaml and fill in the declaration form in Play Console.

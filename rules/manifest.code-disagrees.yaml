@@ -1,0 +1,4 @@
+id: manifest.code-disagrees
+severity: warning
+title: sailyard.yaml doesn't contradict the project
+fix: Correct whichever side is wrong, the project or sailyard.yaml.

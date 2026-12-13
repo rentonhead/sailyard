@@ -1,0 +1,4 @@
+id: manifest.sdk-undeclared
+severity: warning
+title: SDKs that collect data, show ads, take payments or sign people in are recorded in sailyard.yaml
+fix: Record what the SDK does in sailyard.yaml, so the privacy policy and store forms include it.

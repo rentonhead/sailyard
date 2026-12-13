@@ -1,0 +1,4 @@
+id: manifest.schema
+severity: error
+title: sailyard.yaml uses values Sailyard understands
+fix: Correct the value. docs/design.md describes the format.

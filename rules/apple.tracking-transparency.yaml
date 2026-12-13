@@ -1,0 +1,10 @@
+id: apple.tracking-transparency
+platforms: [ios]
+severity: error
+title: Apps that track people must ask through App Tracking Transparency first
+source:
+  title: App Store Review Guidelines
+  url: https://developer.apple.com/app-store/review/guidelines/
+  section: "5.1.2(i)"
+  checked: "2026-12-13"
+fix: Add NSUserTrackingUsageDescription to Info.plist and request permission with App Tracking Transparency before any tracking starts.
