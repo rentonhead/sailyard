@@ -2,7 +2,7 @@
 
 > Status: **proposal**. No dates yet. We'd rather publish dates once there are a few contributors and we know how fast things actually move.
 >
-> Some of weeks 1 and 2 below started early: the Go module, CI on Linux, macOS and Windows, the performance tests, a first draft of the manifest format, detection for all four frameworks, and the check engine with its first 16 rules. The sample apps made with each framework's own generator don't exist yet. The tests use small hand-written projects instead.
+> Some of weeks 1 and 2 below started early: the Go module, the performance tests, a first draft of the manifest format, detection for all four frameworks, and the check engine with its first 16 rules. The sample apps made with each framework's own generator don't exist yet. The tests use small hand-written projects instead.
 
 ## Scope of the first version
 
@@ -32,7 +32,7 @@ Each item has a check that someone other than its author can run.
 **Store check**
 - At least 25 rules. Each one links its Apple or Google source page, records the date that page was last checked, and has a passing and a failing test project for every framework it applies to.
 - It finishes in under 2 seconds on the sample apps and under 10 seconds on the largest test project. Its output can be read as text, JSON or SARIF.
-- The CLI starts cold in under 20 ms. The performance targets in [docs/design.md](docs/design.md#performance) run in CI.
+- The CLI starts cold in under 20 ms. The performance targets in [docs/design.md](docs/design.md#performance) are checked by the test suite.
 
 **Legal**
 - It generates a privacy policy, terms of use and a KVKK notice in Turkish and English, plus an EU (GDPR) privacy section. Every data type listed in the manifest appears in the generated policy, and a test checks this.

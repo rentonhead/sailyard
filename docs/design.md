@@ -165,7 +165,7 @@ Speed matters in two very different places, and we treat them separately.
 
 Most contributions won't touch Go at all. Rules, the SDK catalog, legal clauses and UI recipes are data files or code in each framework's own language.
 
-Targets that CI checks:
+Targets. The startup and sample-app times are checked today by `SAILYARD_PERF=1 go test -run TestPerformance ./cmd/sailyard`:
 
 | What | Target |
 | --- | --- |
