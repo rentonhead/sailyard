@@ -69,3 +69,23 @@ func TestUICommands(t *testing.T) {
 		t.Errorf("bare ui: exit %d", code)
 	}
 }
+
+// A broken sailyard.yaml must stop ui init rather than fall back to the
+// default language, which "never overwrites" would then make permanent.
+func TestUIInitBrokenManifest(t *testing.T) {
+	dir := copyProject(t, "flutter-good")
+	if err := os.WriteFile(filepath.Join(dir, "sailyard.yaml"), []byte("ui:\n  language: friendly\n  colour: red\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errOut := runCLI("ui", "init", dir)
+	if code != 2 || !strings.Contains(errOut, "sailyard.yaml") {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "lib/theme/app_theme.dart")); err == nil {
+		t.Error("a theme was written")
+	}
+	// Flags still work.
+	if code, _, errOut := runCLI("ui", "init", dir, "--language", "friendly", "--accent", "#cf432c"); code != 0 {
+		t.Errorf("with flags: exit %d: %s", code, errOut)
+	}
+}

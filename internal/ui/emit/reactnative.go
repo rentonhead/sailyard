@@ -244,7 +244,7 @@ export function TabBar({ tabs, active, onChange, bottomInset = 0 }: TabBarProps)
     >
       {tabs.map((tab) => {
         const focused = tab.key === active;
-        const color = focused ? colors.action : colors.textMuted;
+        const color = focused ? colors.link : colors.textMuted;
         return (
           <Pressable
             key={tab.key}

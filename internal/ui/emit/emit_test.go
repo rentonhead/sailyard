@@ -2,6 +2,7 @@ package emit
 
 import (
 	"encoding/json"
+	"flag"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -210,3 +211,139 @@ export function Usage() {
   );
 }
 `
+
+var composeRoles = []string{"primary", "onPrimary", "primaryContainer", "onPrimaryContainer", "inversePrimary", "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer", "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer", "background", "onBackground", "surface", "onSurface", "surfaceVariant", "onSurfaceVariant", "surfaceTint", "inverseSurface", "inverseOnSurface", "error", "onError", "errorContainer", "onErrorContainer", "outline", "outlineVariant", "scrim", "surfaceBright", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest", "surfaceContainerLow", "surfaceContainerLowest", "surfaceDim", "primaryFixed", "primaryFixedDim", "onPrimaryFixed", "onPrimaryFixedVariant", "secondaryFixed", "secondaryFixedDim", "onSecondaryFixed", "onSecondaryFixedVariant", "tertiaryFixed", "tertiaryFixedDim", "onTertiaryFixed", "onTertiaryFixedVariant"}
+
+// block returns the text from the line starting with start up to the
+// first line that is exactly end.
+func block(t *testing.T, src, start, end string) string {
+	t.Helper()
+	i := strings.Index(src, start)
+	if i < 0 {
+		t.Fatalf("no %q", start)
+	}
+	j := strings.Index(src[i:], end)
+	if j < 0 {
+		t.Fatalf("%q isn't closed", start)
+	}
+	return src[i : i+j]
+}
+
+func countArg(b, name string) int {
+	return strings.Count(b, "\n    "+name+": ") + strings.Count(b, "\n    "+name+" = ")
+}
+
+func TestComposeColorScheme(t *testing.T) {
+	for _, th := range themes(t) {
+		src := Compose(th, "com.example.app.ui.theme")[0].Content
+		for _, mode := range []string{"Light", "Dark"} {
+			b := block(t, src, "private val "+mode+"Scheme = ", "\n)\n")
+			for _, r := range composeRoles {
+				if n := countArg(b, r); n != 1 {
+					t.Errorf("%s %s scheme sets %s %d times", th.Language.ID, mode, r, n)
+				}
+			}
+			if n := strings.Count(b, "= Color("); n != len(composeRoles) {
+				t.Errorf("%s %s scheme has %d colours, want %d", th.Language.ID, mode, n, len(composeRoles))
+			}
+			app := block(t, src, "val "+mode+"AppColors = AppColors(", "\n)\n")
+			for _, r := range th.Light.Roles {
+				if countArg(app, r.Name) != 1 {
+					t.Errorf("%s %sAppColors is missing %s", th.Language.ID, mode, r.Name)
+				}
+			}
+		}
+	}
+}
+
+func TestFlutterColorScheme(t *testing.T) {
+	var want []string
+	for _, r := range composeRoles {
+		switch r {
+		case "background", "onBackground", "surfaceVariant": // deprecated in Flutter
+		case "inverseOnSurface":
+			want = append(want, "onInverseSurface")
+		default:
+			want = append(want, r)
+		}
+	}
+	want = append(want, "shadow")
+	for _, th := range themes(t) {
+		src := Flutter(th)[0].Content
+		for _, mode := range []string{"light", "dark"} {
+			b := block(t, src, "  static const _"+mode+"Scheme = ColorScheme(", "\n  );\n")
+			for _, r := range want {
+				if n := strings.Count(b, "\n    "+r+": "); n != 1 {
+					t.Errorf("%s %s scheme sets %s %d times", th.Language.ID, mode, r, n)
+				}
+			}
+			if n := strings.Count(b, ": Color("); n != len(want) {
+				t.Errorf("%s %s scheme has %d colours, want %d", th.Language.ID, mode, n, len(want))
+			}
+			app := block(t, src, "  static const "+mode+" = AppColors(", "\n  );\n")
+			for _, r := range th.Light.Roles {
+				if strings.Count(app, "\n    "+r.Name+": ") != 1 {
+					t.Errorf("%s AppColors.%s is missing %s", th.Language.ID, mode, r.Name)
+				}
+			}
+		}
+		if n := strings.Count(src, "TextStyle(fontFamily:"); n != 15 {
+			t.Errorf("%s: %d text styles, want 15", th.Language.ID, n)
+		}
+	}
+}
+
+// Every generated file: no formatting mistakes, and brackets that pair up.
+func TestGeneratedFilesWellFormed(t *testing.T) {
+	for _, th := range themes(t) {
+		var all []File
+		all = append(all, SwiftUI(th)...)
+		all = append(all, ReactNative(th)...)
+		all = append(all, Flutter(th)...)
+		all = append(all, Compose(th, "com.example.app.ui.theme")...)
+		all = append(all, DTCG(th)...)
+		for _, f := range all {
+			if strings.Contains(f.Content, "%!") || strings.Contains(f.Content, "<nil>") {
+				t.Errorf("%s %s has a formatting mistake", th.Language.ID, f.Path)
+			}
+			for _, pair := range []string{"()", "[]", "{}"} {
+				if o, c := strings.Count(f.Content, pair[:1]), strings.Count(f.Content, pair[1:]); o != c {
+					t.Errorf("%s %s: %d %q but %d %q", th.Language.ID, f.Path, o, pair[:1], c, pair[1:])
+				}
+			}
+		}
+	}
+}
+
+var update = flag.Bool("update", false, "rewrite the golden files")
+
+// The output for one language is kept in testdata/golden, so a change to
+// a template shows up as a diff in review. Run with -update to accept it.
+func TestGolden(t *testing.T) {
+	l, _ := theme.Find("neutral")
+	th, _ := theme.Build(l, "")
+	var all []File
+	for _, fs := range [][]File{SwiftUI(th), ReactNative(th), Flutter(th), Compose(th, "com.example.app.ui.theme"), DTCG(th)} {
+		all = append(all, fs...)
+	}
+	for _, f := range all {
+		path := filepath.Join("testdata", "golden", filepath.FromSlash(f.Path))
+		if *update {
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(f.Content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Errorf("%s: %v (run go test -update)", f.Path, err)
+			continue
+		}
+		if string(want) != f.Content {
+			t.Errorf("%s differs from the golden file; run go test ./internal/ui/emit -update and review the diff", f.Path)
+		}
+	}
+}

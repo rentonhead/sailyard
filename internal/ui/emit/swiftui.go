@@ -236,7 +236,7 @@ extension ButtonStyle where Self == AppButtonStyle {
 extension View {
     func appChrome() -> some View {
         self
-            .tint(AppColor.action)
+            .tint(AppColor.link)
             .background(AppColor.background)
     }
 }

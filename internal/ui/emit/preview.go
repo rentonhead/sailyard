@@ -69,8 +69,8 @@ func Preview(themes []theme.Theme) string {
   .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .head h2 { margin: 0; font-size: 26px; }
   .meta { color: #666; font-size: 13px; }
-  .grid { display: grid; grid-template-columns: 1fr auto auto; gap: 28px; align-items: start; margin-top: 22px; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 22px; }
+  .info { flex: 1 1 440px; min-width: 0; }
   .scale { display: grid; grid-template-columns: 84px repeat(11, 1fr); gap: 3px; margin-bottom: 6px; font-size: 11px; }
   .scale span:first-child { align-self: center; color: #555; }
   .chip { height: 34px; border-radius: 6px; display: flex; align-items: flex-end; padding: 3px 4px; box-sizing: border-box; font-size: 9.5px; font-variant-numeric: tabular-nums; }
@@ -78,8 +78,9 @@ func Preview(themes []theme.Theme) string {
   .facts { margin-top: 16px; font-size: 13px; color: #444; display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; }
   .facts b { font-weight: 600; color: #1a1a1a; }
   .phone { width: 300px; border-radius: 34px; padding: 10px; background: #111; }
-  .screen { border-radius: 26px; overflow: hidden; height: 600px; display: flex; flex-direction: column; }
+  .screen { border-radius: 26px; overflow: hidden; height: 690px; display: flex; flex-direction: column; }
   .body { flex: 1; padding: 18px 16px 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .body > * { flex-shrink: 0; }
   .row { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 48px; }
   .row + .row { border-top: 1px solid var(--border); }
   .btn { display: flex; align-items: center; justify-content: center; font-weight: 600; box-sizing: border-box; padding: 0 18px; }
@@ -101,7 +102,7 @@ func Preview(themes []theme.Theme) string {
 		l := t.Language
 		w(`<section><div class="head"><h2 style="font-family:%s">%s</h2><span class="meta">%s</span></div>`,
 			html.EscapeString(cssFamily(t, true)), html.EscapeString(l.Name), html.EscapeString(l.Summary))
-		w(`<div class="grid"><div>`)
+		w(`<div class="grid"><div class="info">`)
 		for _, s := range t.Scales {
 			w(`<div class="scale"><span>%s</span>`, s.Name)
 			for i, c := range s.Scale.Colors() {
@@ -196,7 +197,7 @@ func phone(b *strings.Builder, t theme.Theme, m theme.Mode) {
 		col := c("textMuted")
 		weight := 400
 		if i == 3 {
-			col, weight = c("action"), 600
+			col, weight = c("link"), 600
 		}
 		badge := ""
 		if i == 2 {

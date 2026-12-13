@@ -34,7 +34,7 @@ Commands:
   init      detect the project and draft sailyard.yaml
   check     run the App Store and Google Play checks
   doctor    show what Sailyard found in the project, and which tools are installed
-  ui        design languages, themes, buttons, tab bars and icons (sailyard ui -h)
+  ui        design languages and themes (sailyard ui -h)
   version   print the version
 
 The path defaults to the current directory.

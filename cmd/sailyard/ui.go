@@ -21,7 +21,7 @@ const uiUsage = `Usage: sailyard ui <command> [path] [options]
 
 Commands:
   languages   list the design languages
-  init        write the theme, buttons, tab bar and icon map into the project
+  init        write the theme and starter components for the project's framework
   preview     print an HTML page that shows the design languages
 
 The design language and accent colour come from the ui: block of
@@ -70,7 +70,12 @@ func runUILanguages(stdout, stderr io.Writer) int {
 // default language.
 func pickTheme(root, language, accent string, stderr io.Writer) (theme.Theme, bool) {
 	if language == "" || accent == "" {
-		if doc, err := manifest.Load(filepath.Join(root, manifest.FileName)); err == nil && doc.Manifest.UI != nil {
+		doc, err := manifest.Load(filepath.Join(root, manifest.FileName))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			fmt.Fprintf(stderr, "sailyard: %v\nFix %s, or pass --language and --accent.\n", err, manifest.FileName)
+			return theme.Theme{}, false
+		}
+		if err == nil && doc.Manifest.UI != nil {
 			if language == "" {
 				language = doc.Manifest.UI.Language
 			}
@@ -233,7 +238,7 @@ func xcodeSyncsFolders(root string) bool {
 }
 
 func runUIInit(args []string, stdout, stderr io.Writer) int {
-	flags := newFlags("ui init", "Write the theme, buttons, tab bar and icon map for the project's framework,\nplus design tokens in ui/tokens. Existing files are never overwritten.", stderr)
+	flags := newFlags("ui init", "Write the theme and starter components (buttons, tab bar, and icons where the\nplatform has them built in) for the project's framework, plus design tokens\nin ui/tokens. Existing files are never overwritten.", stderr)
 	language := flags.String("language", "", "design language (default: ui.language in sailyard.yaml, or neutral)")
 	accent := flags.String("accent", "", "accent colour, such as #cf432c (default: ui.accent, or the language's own)")
 	dryRun := flags.Bool("dry-run", false, "list the files without writing them")

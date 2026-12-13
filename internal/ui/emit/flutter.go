@@ -174,7 +174,16 @@ func Flutter(t theme.Theme) []File {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,
         indicatorColor: colors.actionSubtle,
-        labelTextStyle: WidgetStatePropertyAll(text.labelMedium),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? colors.onActionSubtle : colors.textMuted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => text.labelMedium?.copyWith(
+            color: states.contains(WidgetState.selected) ? colors.text : colors.textMuted,
+          ),
+        ),
       ),
       dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
     );
