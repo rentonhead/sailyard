@@ -1,0 +1,156 @@
+# SDKs that Sailyard recognises in dependency files.
+#
+# For now this file only says what each SDK is. What data an SDK collects
+# will be added per entry, each claim with a link to the vendor's own
+# documentation and the date it was checked.
+#
+# Package keys: npm (React Native), pub (Flutter), maven (group:artifact,
+# Android), spm (Swift package product name), pods (CocoaPods).
+#
+# Categories: ads, analytics, attribution, crash_reporting, payments,
+# sign_in, consent, att (asks for App Tracking Transparency).
+
+- id: admob
+  name: Google Mobile Ads (AdMob)
+  category: ads
+  npm: [react-native-google-mobile-ads]
+  pub: [google_mobile_ads]
+  maven: [com.google.android.gms:play-services-ads, com.google.android.gms:play-services-ads-lite]
+  spm: [GoogleMobileAds]
+  pods: [Google-Mobile-Ads-SDK]
+
+- id: google-ump
+  name: Google User Messaging Platform
+  category: consent
+  maven: [com.google.android.ump:user-messaging-platform]
+  spm: [GoogleUserMessagingPlatform]
+  pods: [GoogleUserMessagingPlatform]
+
+- id: firebase-analytics
+  name: Google Analytics for Firebase
+  category: analytics
+  npm: ["@react-native-firebase/analytics"]
+  pub: [firebase_analytics]
+  maven: [com.google.firebase:firebase-analytics, com.google.firebase:firebase-analytics-ktx]
+  spm: [FirebaseAnalytics]
+  pods: [Firebase/Analytics, FirebaseAnalytics]
+
+- id: crashlytics
+  name: Firebase Crashlytics
+  category: crash_reporting
+  npm: ["@react-native-firebase/crashlytics"]
+  pub: [firebase_crashlytics]
+  maven: [com.google.firebase:firebase-crashlytics, com.google.firebase:firebase-crashlytics-ktx, com.google.firebase:firebase-crashlytics-ndk]
+  spm: [FirebaseCrashlytics]
+  pods: [Firebase/Crashlytics, FirebaseCrashlytics]
+
+- id: sentry
+  name: Sentry
+  category: crash_reporting
+  npm: ["@sentry/react-native"]
+  pub: [sentry_flutter]
+  maven: [io.sentry:sentry-android, io.sentry:sentry-android-core]
+  spm: [Sentry]
+  pods: [Sentry]
+
+- id: amplitude
+  name: Amplitude
+  category: analytics
+  npm: ["@amplitude/analytics-react-native"]
+  pub: [amplitude_flutter]
+  maven: [com.amplitude:analytics-android]
+  spm: [AmplitudeSwift]
+  pods: [AmplitudeSwift]
+
+- id: mixpanel
+  name: Mixpanel
+  category: analytics
+  npm: [mixpanel-react-native]
+  pub: [mixpanel_flutter]
+  maven: [com.mixpanel.android:mixpanel-android]
+  spm: [Mixpanel]
+  pods: [Mixpanel-swift]
+
+- id: posthog
+  name: PostHog
+  category: analytics
+  npm: [posthog-react-native]
+  pub: [posthog_flutter]
+  maven: [com.posthog:posthog-android]
+  spm: [PostHog]
+  pods: [PostHog]
+
+- id: facebook
+  name: Meta (Facebook) SDK
+  category: analytics
+  npm: [react-native-fbsdk-next]
+  pub: [facebook_app_events]
+  maven: [com.facebook.android:facebook-android-sdk, com.facebook.android:facebook-core]
+  spm: [FacebookCore]
+  pods: [FBSDKCoreKit]
+
+- id: appsflyer
+  name: AppsFlyer
+  category: attribution
+  npm: [react-native-appsflyer]
+  pub: [appsflyer_sdk]
+  maven: [com.appsflyer:af-android-sdk]
+  spm: [AppsFlyerLib]
+  pods: [AppsFlyerFramework]
+
+- id: adjust
+  name: Adjust
+  category: attribution
+  npm: [react-native-adjust]
+  pub: [adjust_sdk]
+  maven: [com.adjust.sdk:adjust-android]
+  spm: [AdjustSdk]
+  pods: [Adjust]
+
+- id: revenuecat
+  name: RevenueCat
+  category: payments
+  npm: [react-native-purchases]
+  pub: [purchases_flutter]
+  maven: [com.revenuecat.purchases:purchases]
+  spm: [RevenueCat]
+  pods: [RevenueCat]
+
+- id: in-app-purchase
+  name: In-app purchase library
+  category: payments
+  npm: [react-native-iap, expo-iap]
+  pub: [in_app_purchase]
+  maven: [com.android.billingclient:billing, com.android.billingclient:billing-ktx]
+
+- id: google-sign-in
+  name: Google Sign-In
+  category: sign_in
+  provider: google
+  npm: ["@react-native-google-signin/google-signin"]
+  pub: [google_sign_in]
+  maven: [com.google.android.gms:play-services-auth, com.google.android.libraries.identity.googleid:googleid]
+  spm: [GoogleSignIn, GoogleSignInSwift]
+  pods: [GoogleSignIn]
+
+- id: apple-sign-in
+  name: Sign in with Apple
+  category: sign_in
+  provider: apple
+  npm: [expo-apple-authentication, "@invertase/react-native-apple-authentication"]
+  pub: [sign_in_with_apple]
+
+- id: facebook-login
+  name: Facebook Login
+  category: sign_in
+  provider: facebook
+  pub: [flutter_facebook_auth]
+  maven: [com.facebook.android:facebook-login]
+  spm: [FacebookLogin]
+  pods: [FBSDKLoginKit]
+
+- id: tracking-transparency
+  name: App Tracking Transparency prompt
+  category: att
+  npm: [expo-tracking-transparency, react-native-tracking-transparency]
+  pub: [app_tracking_transparency]
