@@ -56,11 +56,7 @@ Facts about SDKs (what they collect, where the vendor processes it, the vendor's
 
 ## Getting it right
 
-Legal text is the part of Sailyard where a mistake costs users the most. So:
-
-- Changes to clause wording go through a proposal and need approval from a maintainer with legal background, once we have one (see [GOVERNANCE.md](../GOVERNANCE.md)).
-- Before 1.0, the Turkish and EU clauses will be reviewed by practising lawyers, and the review status is published per clause.
-- Every generated document shows the Sailyard version and the date, so an app owner can tell which clauses changed when they update.
+Legal text is the part of Sailyard where a mistake costs users the most. Changes to clause wording go through a proposal. Each clause records whether a lawyer has reviewed it. Every generated document shows the Sailyard version and the date, so an app owner can tell which clauses changed when they update.
 
 ## Open questions
 

@@ -67,4 +67,4 @@ The CLI is planned as `sailyard` on npm and Homebrew. **Nothing has been publish
 
 ## License
 
-[MIT](LICENSE). Material that gets copied into your app or onto your website is planned to be MIT-0 (UI recipes, legal templates) or CC0 (illustrations), so you don't have to carry our notice inside your app or on your privacy policy page. See [docs/design.md](docs/design.md#licensing).
+[MIT No Attribution](LICENSE). Use any of it however you like, in any app, commercial or not, without mentioning Sailyard.

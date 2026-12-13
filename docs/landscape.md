@@ -22,7 +22,7 @@ These are complete environments: you build the app inside them. Sailyard works t
 | [Expo MCP server](https://docs.expo.dev/eas/ai/mcp/) | Official remote MCP server for Expo projects: Expo docs, guided installs, Expo builds and workflows, TestFlight and Play crash and feedback data, cloud simulators. Needs an Expo account. Some tools need a paid plan or are billed by usage |
 | [shadcn/ui MCP](https://ui.shadcn.com/docs/mcp) | Lets assistants browse, search and install components from shadcn registries |
 | [AGENTS.md](https://agents.md/) | The shared instruction file most coding agents read. Sailyard writes into it rather than inventing its own format |
-| [llms.txt](https://llmstxt.org/) | An informal proposal for a Markdown guide to a site written for LLMs. We'll publish one for our docs |
+| [llms.txt](https://llmstxt.org/) | An informal proposal for a Markdown guide to a site written for LLMs |
 
 The Expo MCP server is the closest thing to what Sailyard's MCP server does, and the two don't overlap much. Expo's server knows Expo: its docs, its build service, its crash data. Sailyard's server knows about things that hold for any framework: store rules, privacy, the design system, and the app's manifest. An Expo project could reasonably have both.
 

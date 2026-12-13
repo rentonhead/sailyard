@@ -38,11 +38,6 @@ This section will grow as the code does. The rules we plan to follow:
 - Every store check rule links the Apple or Google page it's based on and records the date someone last checked that page.
 - An integration with an outside service, such as App Store Connect or Google Play, isn't finished until it has been run against the real service. The PR says how it was tested.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), so changelogs can be generated from them.
-- Versioning follows [Semantic Versioning](https://semver.org/). Until 1.0, minor versions may break things, and the changelog will say when they do.
-
-## Sign-off (DCO)
-
-We use the [Developer Certificate of Origin](https://developercertificate.org/) instead of a CLA. Sign your commits with `git commit -s`. This adds a `Signed-off-by` line, which says you have the right to submit the change under the project's license.
 
 ## Code of conduct
 

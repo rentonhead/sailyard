@@ -8,6 +8,5 @@
 
 ## Checklist
 
-- [ ] Commits are signed off (`git commit -s`)
 - [ ] Docs updated if behaviour changed
 - [ ] No secrets, keys or personal data in the diff

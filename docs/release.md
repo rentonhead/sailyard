@@ -53,7 +53,7 @@ Releases need secrets: an App Store Connect API key, a Google Play service accou
 ## Signing
 
 - **Android:** we recommend Play App Signing, where Google holds the app signing key and you only keep an upload key. A lost upload key can then be reset, while a lost signing key can't. `sailyard release android` signs with the upload key.
-- **iOS:** in CI, `xcodebuild` can sign in with an App Store Connect API key (`-authenticationKeyPath`, `-authenticationKeyID`, `-authenticationKeyIssuerID`, together with `-allowProvisioningUpdates`) and manage certificates and profiles for automatically signed targets. Then nothing has to be copied around by hand. Cloud-managed signing needs a key with enough access (Admin by default), and we'll document the failure cases people run into. Teams with an existing setup, such as fastlane match, keep it.
+- **iOS:** in CI, `xcodebuild` can sign in with an App Store Connect API key (`-authenticationKeyPath`, `-authenticationKeyID`, `-authenticationKeyIssuerID`, together with `-allowProvisioningUpdates`) and manage certificates and profiles for automatically signed targets. Then nothing has to be copied around by hand. Cloud-managed signing needs a key with enough access (Admin by default). Teams with an existing setup, such as fastlane match, keep it.
 
 ## CI templates
 

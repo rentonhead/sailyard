@@ -167,7 +167,7 @@ The same file then becomes a component in React Native and Flutter, a vector ass
 
 **Motion.** A few scenes, such as onboarding and success, also get Lottie versions. The players are open source on every platform: lottie-ios, lottie-android (including Compose) and lottie-react-native are Apache-2.0, and Flutter's `lottie` package is MIT. We'll ship them in the [dotLottie](https://dotlottie.io/) format, which can carry themes, so the animated versions can follow the tokens as well.
 
-**Licence.** The illustrations will be **CC0**, free to use in any app with no attribution. Open Peeps and Humaaans, two well-known CC0 sets, show this works. unDraw, although free to use, doesn't allow its assets to be redistributed as a collection or built into a similar service ([licence](https://undraw.co/license)), so nothing from it will go into the kit.
+**Licence.** Like the rest of the repository, the illustrations are MIT-0: free to use in any app, with no attribution. Material from other sets can only come in if its licence allows the same. Open Peeps and Humaaans are CC0, so they would. unDraw is free to use, but its licence doesn't allow its assets to be redistributed as a collection or built into a similar service ([licence](https://undraw.co/license)), so it can't be a source.
 
 **Who draws them.** For the style to hold together, the core set should come from one illustrator, working from a written style guide and a template file with the layer and colour-role names already set up. After that, contributions follow the guide and are reviewed by a design maintainer. Every new scene needs a light and a dark render.
 
@@ -224,7 +224,7 @@ Each recipe has to meet the per-framework budget described in [design.md](design
 
 ## How we'll know it works
 
-Screenshots show that a component looks right. They don't show that an agent will use it. So the kit gets an evaluation set: a handful of real tasks such as "add a settings screen with account deletion" or "add a profile photo picker". Each task is run by several coding agents on the sample apps, with and without the kit. We measure two things: whether `sailyard check` passes, and how many hard-coded colour and size values end up in the result. The numbers get published, including the bad ones.
+Screenshots show that a component looks right. They don't show that an agent will use it. So the kit gets an evaluation set: a handful of real tasks such as "add a settings screen with account deletion" or "add a profile photo picker". Each task is run by several coding agents on the sample apps, with and without the kit. We measure two things: whether `sailyard check` passes, and how many hard-coded colour and size values end up in the result.
 
 ## Open questions
 

@@ -178,9 +178,9 @@ Detection never descends into `node_modules`, `Pods`, `build`, `.dart_tool` or `
 
 ## Licensing
 
-The repository is MIT. Some material gets copied straight into your app or onto your website: the UI recipes, the illustrations and the legal templates. We plan to release the recipes and templates under MIT-0, which drops the requirement to keep our copyright notice, and the illustrations under CC0. You shouldn't have to put a notice about us at the bottom of your own privacy policy. Each of those directories will get its own `LICENSE` file when it's created.
+Everything in the repository is under [MIT No Attribution](../LICENSE) (MIT-0): code, docs, UI recipes, illustrations and legal templates alike. Anyone can use, copy, change and ship any of it, without having to mention Sailyard anywhere, including inside their app or on their privacy policy page.
 
-Contributions are made under the [DCO](../CONTRIBUTING.md#sign-off-dco), with no CLA.
+Third-party material that the tool fetches for you, such as fonts and icon sets, keeps its own licence. The [UI kit](ui-kit.md) lists those licences.
 
 ## Open questions
 

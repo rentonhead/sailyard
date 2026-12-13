@@ -17,7 +17,7 @@ To make that workable, v0.1 is **wide and shallow**: every part works on every f
 | 2. v0.1 | The scope below. |
 | 3. Depth | More rules, more screens, more legal jurisdictions and languages, store API checks, the illustration set completed. |
 | 4. Public beta | Docs site, real apps using it, a stable manifest format. |
-| 1.0 | Stable manifest and CLI, legal templates reviewed by lawyers, a published list of how often rules are re-checked. |
+| 1.0 | Stable manifest format and CLI. |
 
 ## v0.1 and how we'll know it's done
 
@@ -34,7 +34,7 @@ Each item has a check that someone other than its author can run.
 
 **Legal**
 - It generates a privacy policy, terms of use and a KVKK notice in Turkish and English, plus an EU (GDPR) privacy section. Every data type listed in the manifest appears in the generated policy, and a test checks this.
-- Until a lawyer has reviewed a template, its output carries a visible "not reviewed by a lawyer" notice. The release notes say which templates have been reviewed.
+- Until a lawyer has reviewed a template, its output carries a visible "not reviewed by a lawyer" notice.
 
 **UI kit**
 - Tokens turn into a theme for all four frameworks.
@@ -71,9 +71,9 @@ Each item has a check that someone other than its author can run.
 | Risk | Why it matters | What we do about it |
 | --- | --- | --- |
 | Too much scope: four parts across four frameworks is sixteen pieces of work | Big projects stall when every part is half-finished | Wide and shallow v0.1, copied-in recipes instead of four libraries to maintain, one maintainer per framework, and an explicit list of what's out of scope |
-| Legal output is wrong, or treated as legal advice | People publish these documents as their own | Templates are built from clauses with sources, there's a lawyer review before 1.0, every output says what was assumed, and every document states clearly that it's a starting point |
+| Legal output is wrong, or treated as legal advice | People publish these documents as their own | Templates are built from clauses with sources, each clause records whether a lawyer has reviewed it, every output says what was assumed, and every document states clearly that it's a starting point |
 | Store rules change | A rule that's out of date is worse than no rule | Every rule records its source and when it was last checked, re-checking is scheduled, and stale rules are flagged automatically |
 | Agent tools change fast | Instruction file formats and MCP clients keep shifting | Instruction files are generated from one template, with a small adapter for each tool |
 | The SDK catalog is inaccurate | It feeds the privacy policy and the store forms | Every entry must link the vendor's own documentation, and entries are re-checked |
-| Too few maintainers | One person can't review Swift, Kotlin, Dart and TypeScript well | Governance written down from day one, and maintainers recruited by framework |
+| Too few maintainers | One person can't review Swift, Kotlin, Dart and TypeScript well | Invite maintainers by framework |
 | The name | Someone else could take it on npm, GitHub or as a domain first | Reserve the GitHub organisation, the npm package name and a domain before the first release |
